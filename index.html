@@ -622,6 +622,22 @@ img, svg, input, select, textarea { max-width: 100%; }
   </defs>
 </svg>
 <main class="app">
+<style id="greet-popup">
+.greet-ov { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(30, 18, 64, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .35s ease; }
+.greet-ov.show { opacity: 1; }
+.greet-ov[hidden] { display: none; }
+.greet-box { position: relative; width: min(340px, 100%); text-align: center; padding: 30px 22px 22px; border-radius: 26px; color: var(--ink); background: var(--g-bg, var(--surface)); border: 1px solid var(--g-bd, var(--card-ln)); box-shadow: 0 18px 50px rgba(60, 30, 140, .35); transform: translateY(14px) scale(.96); transition: transform .35s ease; }
+.greet-ov.show .greet-box { transform: none; }
+.greet-box.night { background: linear-gradient(170deg, #241B4E, #14102B); color: #F1EBFF; border-color: rgba(190, 170, 255, .35); }
+.greet-ic { font-size: 2.6rem; line-height: 1; margin-bottom: 10px; }
+.greet-tx { margin: 0; font-family: var(--f-display); font-size: 1.35rem; line-height: 1.5; font-weight: 700; }
+.greet-box:not(.night) .greet-tx { color: var(--tithi-ink, var(--accent-deep)); }
+.greet-ok { margin-top: 18px; border: 0; border-radius: 999px; padding: 10px 26px; font: inherit; font-weight: 700; color: var(--accent-ink); background: var(--accent); }
+.greet-x { position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border: 0; background: transparent; color: inherit; font-size: 1.2rem; opacity: .7; }
+.greet-bar { position: absolute; left: 22px; right: 22px; bottom: 9px; height: 3px; border-radius: 3px; background: currentColor; opacity: .25; transform-origin: left; }
+.greet-ov.show .greet-bar { animation: greetbar 10s linear forwards; }
+@keyframes greetbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+</style>
   <header class="top">
     <div class="brand-wrap">
       <svg class="emblem" viewBox="0 0 64 64" role="img" aria-label="जैन प्रतीक"><use href="#jainhand"></use></svg>
@@ -1066,6 +1082,15 @@ img, svg, input, select, textarea { max-width: 100%; }
 
   </main>
 
+<div class="greet-ov" id="greetOv" role="dialog" aria-modal="true" aria-labelledby="greetTx" hidden>
+  <div class="greet-box" id="greetBox">
+    <button type="button" class="greet-x" id="greetX" aria-label="बंद करें">✕</button>
+    <div class="greet-ic" id="greetIc" aria-hidden="true"></div>
+    <p class="greet-tx" id="greetTx"></p>
+    <button type="button" class="greet-ok" id="greetOk">ठीक है 🙏</button>
+    <div class="greet-bar" aria-hidden="true"></div>
+  </div>
+</div>
 <script>
 (function(){
 var b=document.getElementById('fbSend'),mb=document.getElementById('fbMail');if(!b)return;
@@ -1811,6 +1836,32 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
 
   var manualSel = null, tab = 'day', userTab = false, chKind = 'ch';
 
+  /* ---- खुलते ही सुविचार पॉपअप: दिन में एक बार, रात में एक बार; 10 सेकंड में अपने-आप बंद ---- */
+  var greetShown = false, greetTimer = null;
+  function greetClose() {
+    var ov = $('greetOv'); clearTimeout(greetTimer);
+    ov.classList.remove('show');
+    setTimeout(function () { ov.hidden = true; }, 350);
+  }
+  function greetOnce(night, sel) {
+    if (greetShown) return;
+    greetShown = true;
+    var k = 'panchangGreet' + (night ? 'N' : 'D'), tag = sel.y + '-' + sel.m + '-' + sel.d, last = null;
+    try { last = localStorage.getItem(k); } catch (e) {}
+    if (last === tag) return;
+    try { localStorage.setItem(k, tag); } catch (e) {}
+    $('greetIc').textContent = night ? '📿' : '🙏';
+    $('greetTx').textContent = night ? 'सोने से पहले पाँच नवकार महामंत्र का स्मरण करें' : 'माता-पिता के चरण स्पर्श करें';
+    $('greetBox').className = 'greet-box' + (night ? ' night' : '');
+    var ov = $('greetOv'); ov.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('show'); }); });
+    greetTimer = setTimeout(greetClose, 10000);
+  }
+  $('greetX').addEventListener('click', greetClose);
+  $('greetOk').addEventListener('click', greetClose);
+  $('greetOv').addEventListener('click', function (e) { if (e.target === this) greetClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('greetOv').hidden) greetClose(); });
+
   function render() {
     var now = Date.now(), today = panchangDay(now);
     var sel = manualSel || today;
@@ -1859,6 +1910,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       else if (now < D.rise) { ns = sunriseSet(sel.y, sel.m, sel.d - 1).set; ne = D.rise; night = true; nt = (now - ns) / (ne - ns); }
     }
     hero.className = 'hero' + (night ? ' night' : '');
+    if (isToday) greetOnce(night, sel);
     if (night) {
       $('lblL').textContent = 'सूर्यास्त'; $('riseTxt').innerHTML = timeHtml(ns);
       $('lblM').textContent = 'रात्रिमान'; $('dinmanTxt').textContent = durText(ne - ns);
