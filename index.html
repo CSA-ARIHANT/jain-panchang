@@ -1910,7 +1910,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       else if (now < D.rise) { ns = sunriseSet(sel.y, sel.m, sel.d - 1).set; ne = D.rise; night = true; nt = (now - ns) / (ne - ns); }
     }
     hero.className = 'hero' + (night ? ' night' : '');
-    if (isToday) greetOnce(night, sel);
+    if (isToday) greetOnce(now >= D.set || now < D.rise - 96 * 60000, sel); /* रात = सूर्यास्त के बाद, या ब्रह्म मुहूर्त (सूर्योदय से 96 मिनट पहले) से पहले */
     if (night) {
       $('lblL').textContent = 'सूर्यास्त'; $('riseTxt').innerHTML = timeHtml(ns);
       $('lblM').textContent = 'रात्रिमान'; $('dinmanTxt').textContent = durText(ne - ns);
