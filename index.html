@@ -622,6 +622,20 @@ img, svg, input, select, textarea { max-width: 100%; }
   </defs>
 </svg>
 <main class="app">
+<style id="prerna-card">
+.prerna .pr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.prerna .pr-head h2 { margin: 0; }
+.pr-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.pr-list li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); }
+.pr-list li:first-child { border-top: 0; }
+.pr-ic { font-size: 1.35rem; line-height: 1.3; flex: none; }
+.pr-t { display: block; font-weight: 700; color: var(--ink); }
+.pr-d { display: block; font-size: .92rem; color: var(--muted); margin-top: 1px; }
+.pr-suv { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: var(--now-bg, rgba(106, 63, 208, .08)); border: 1px solid var(--line); }
+.pr-suv small { display: block; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.pr-suv p { margin: 0; font-family: var(--f-display); font-size: 1.12rem; line-height: 1.55; color: var(--ink); }
+.pr-share { margin-top: 10px; width: 100%; border: 1px solid var(--card-ln, var(--line)); border-radius: 14px; padding: 10px; font: inherit; font-weight: 700; color: var(--accent); background: var(--surface); }
+</style>
 <style id="greet-popup">
 .greet-ov { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(30, 18, 64, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .35s ease; }
 .greet-ov.show { opacity: 1; }
@@ -722,6 +736,13 @@ img, svg, input, select, textarea { max-width: 100%; }
       <button type="button" class="act" data-scroll="calcard"><span class="ai">🗓️</span><span>मासिक कैलेंडर</span></button>
       <button type="button" class="act" id="shareBtn"><span class="ai">📤</span><span>पंचांग शेयर करें</span></button>
     </div>
+  </section>
+
+  <section class="card prerna" id="prernaCard" aria-labelledby="prTitle">
+    <div class="pr-head"><h2 id="prTitle">🪷 आज की प्रेरणा</h2></div>
+    <ul class="pr-list" id="prList"></ul>
+    <div class="pr-suv"><small>💬 आज का सुविचार</small><p id="prSuv"></p></div>
+    <button type="button" class="pr-share" id="prShare">📤 WhatsApp पर शेयर करें</button>
   </section>
 
   <section class="card" id="evCard" aria-labelledby="evTitle">
@@ -1358,7 +1379,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     ].sort(function (p, q) { return p.s - q.s; });
 
     return {
-      wd: wd, rise: rise, set: set, rise2: rise2, dayLen: len, nightLen: rise2 - set,
+      tn: tn, wd: wd, rise: rise, set: set, rise2: rise2, dayLen: len, nightLen: rise2 - set,
       tithi: { name: tithiName(tn), next: tithiName((tn + 1) % 30), paksha: tn < 15 ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष', end: jm(tb) },
       nak: { name: NAK[nk], end: jm(nb) },
       jain: describeTithi(tn, lm.mon, lm.adhik),
@@ -1894,6 +1915,119 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
   $('greetOv').addEventListener('click', function (e) { if (e.target === this) greetClose(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('greetOv').hidden) greetClose(); });
 
+  /* ---- आज की प्रेरणा कार्ड ---- */
+  var PR_SUV = [
+    'अहिंसा परम धर्म है; किसी भी जीव को कष्ट न दें।',
+    'क्षमा माँगने और क्षमा करने, दोनों से मन हल्का होता है।',
+    'जियो और जीने दो।',
+    'जो मिला है उसमें संतोष, यही सबसे बड़ा धन है।',
+    'सत्य बोलें, पर मीठे और हितकारी शब्दों में।',
+    'इच्छाएँ आकाश जैसी अनंत हैं; संतोष ही सुख की कुंजी है।',
+    'आज का समय सुधारें, कल अपने-आप सुधर जाएगा।',
+    'क्रोध सबसे पहले अपने ही मन को जलाता है।',
+    'अहंकार छोड़िए, विनय अपनाइए।',
+    'हर जीव में आत्मा है; सबके साथ प्रेम से व्यवहार करें।',
+    'सामायिक से मन शांत और स्थिर होता है।',
+    'दान देने से धन घटता नहीं, पुण्य बढ़ता है।',
+    'माता-पिता की सेवा सबसे बड़ा तीर्थ है।',
+    'मन, वचन और काया, तीनों से शुद्ध रहें।',
+    'कम बोलें और सोचकर बोलें।',
+    'ज़रूरत से ज़्यादा संग्रह बोझ बन जाता है।',
+    'सबसे मैत्री, गुणीजनों से प्रमोद, दुखियों पर करुणा और विरोधियों पर समभाव रखें।',
+    'जिसने अपना मन जीत लिया, उसने सब कुछ जीत लिया।',
+    'तप से कर्म हल्के होते हैं।',
+    'सूर्यास्त से पहले भोजन करें; रात्रि भोजन से बचें।',
+    'पानी छानकर और विवेक से उपयोग करें।',
+    'रोज़ थोड़ी देर मौन रखें।',
+    'दूसरों की निंदा से बचें, अपनी भूल देखें।',
+    'स्वाध्याय से मन निर्मल होता है।',
+    'थाली में उतना ही लें जितना खा सकें।',
+    'अपरिग्रह अपनाएँ: कम में भी सुख है।',
+    'बड़ों का आशीर्वाद सबसे बड़ा खज़ाना है।',
+    'नवकार मंत्र के स्मरण से मन को शांति मिलती है।',
+    'वाणी में मिठास रखिए, रिश्ते मज़बूत रहेंगे।',
+    'जो बीत गया उसे भूलें, आज का दिन अच्छा बनाएँ।',
+    'जीव दया सबसे बड़ा पुण्य है।',
+    'जो दूसरों का भला सोचता है, उसका भला अपने-आप होता है।',
+    'अच्छे विचार बोइए, अच्छे कर्म काटिए।',
+    'अपनी आत्मा ही अपनी सबसे बड़ी मित्र और सबसे बड़ी शत्रु है।',
+    'ईर्ष्या छोड़ें, दूसरों की सफलता में खुश हों।',
+    'क्षमा वीरों का आभूषण है।',
+    'धैर्य रखें; हर कठिन समय गुज़र जाता है।',
+    'सेवा में लगे हाथ प्रार्थना में जुड़े हाथों जितने ही पवित्र हैं।',
+    'जो मिला है उसके लिए आभारी रहें।',
+    'आज किसी एक व्यक्ति की मदद ज़रूर करें।',
+    'लोभ बढ़ता है तो विवेक घटता है।',
+    'मंदिर जाएँ तो मन भी साथ ले जाएँ।',
+    'जीवन अनमोल है, इसे व्यर्थ विवादों में न गँवाएँ।',
+    'सादा जीवन, ऊँचे विचार।',
+    'हर सुबह नई शुरुआत है, उसे प्रभु-स्मरण से शुरू करें।',
+    'अनेकांत अपनाएँ: दूसरे की बात में भी सच हो सकता है।',
+    'दया से कठोर हृदय भी पिघल जाता है।',
+    'झूठ बोलकर जीतने से सच बोलकर हार जाना अच्छा है।',
+    'बच्चों को संस्कार दें; वही सबसे बड़ी विरासत है।',
+    'त्याग में जो आनंद है, वह भोग में नहीं।',
+    'विनम्रता सबसे बड़ा गुण है।',
+    'जैसा सोचेंगे वैसा बनेंगे, इसलिए अच्छा सोचें।',
+    'साधर्मिक भाई की सहायता सबसे बड़ा धर्म है।',
+    'पर्व के दिन तप और त्याग से आत्मा को निर्मल बनाएँ।',
+    'दिन की शुरुआत गुरु-वंदन और प्रभु-दर्शन से करें।',
+    'जयणा रखें: चलने, उठने, बोलने और खाने में सावधानी बरतें।',
+    'कर्म किसी को नहीं छोड़ते; सोच-समझकर कर्म करें।',
+    'शांति बाहर नहीं, मन के भीतर है।',
+    'आज यह संकल्प लें कि किसी का दिल न दुखे।',
+    'मिच्छामि दुक्कडं: जाने-अनजाने हुई भूल की क्षमा माँगें।'
+  ];
+  var prText = '';
+  function prClock(ms) { return timeHtml(ms).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+  function renderPrerna(D, sel, isToday, now) {
+    var rows = [], n = D.tn < 15 ? D.tn + 1 : (D.tn === 29 ? 30 : D.tn - 14), base = Date.UTC(sel.y, sel.m - 1, sel.d), i;
+    function one(t) { var a = t.split(' · '); return a[0] + (a.length > 1 ? ' (+' + (a.length - 1) + ' और)' : ''); }
+    var kal = kalFor(sel.y, sel.m, sel.d);
+    if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), 'दर्शन, पूजा और जाप का दिन']);
+    if (isToday) {
+      var nx = ymd(sel.y, sel.m, sel.d + 1), kn = kalFor(nx.y, nx.m, nx.d);
+      if (kn) rows.push(['📅', 'कल ' + one(kn), 'पहले से तैयारी रखें']);
+    }
+    if (n === 2 || n === 5 || n === 8 || n === 11 || n === 14 || n === 15 || n === 30)
+      rows.push(['🥬', 'आज ' + D.tithi.name + ' है', 'हरी सब्ज़ी (लीलोत्तरी) का त्याग करें']);
+    var pk = null;
+    PAKKHI.forEach(function (r) {
+      var df = Math.round((Date.UTC(r[2], r[3] - 1, r[4]) - base) / 864e5);
+      if (df >= 0 && df <= 7 && (!pk || df < pk.df)) pk = { df: df, r: r };
+    });
+    if (pk) rows.push(['🪷', pk.df === 0 ? 'आज पक्खी है' : pk.df === 1 ? 'कल पक्खी है' : 'पक्खी में ' + pk.df + ' दिन बाकी',
+      (pk.r[0] + ' ' + (pk.r[6] || PK_NAME[pk.r[1]])) + ' · पक्खी प्रतिक्रमण की तैयारी रखें']);
+    var nkr = D.rise + 48 * 60000;
+    if (!isToday) {
+      rows.push(['🌅', 'नवकारशी ' + prClock(nkr), 'सूर्योदय के 48 मिनट बाद']);
+      rows.push(['🌇', 'चौविहार: भोजन सूर्यास्त से पहले', 'सूर्यास्त ' + prClock(D.set)]);
+    } else if (now < nkr) {
+      rows.push(['🌅', 'आज नवकारशी ' + prClock(nkr), 'सूर्योदय ' + prClock(D.rise)]);
+    } else if (now < D.set) {
+      rows.push(['🌇', 'चौविहार: भोजन सूर्यास्त से पहले करें', 'आज सूर्यास्त ' + prClock(D.set)]);
+    } else {
+      rows.push(['📿', 'सोने से पूर्व पाँच नवकार सूत्र का जाप करें', 'शांत मन से दिन का समापन करें']);
+    }
+    var suv = PR_SUV[Math.floor(base / 864e5) % PR_SUV.length];
+    $('prTitle').textContent = '🪷 ' + (isToday ? 'आज' : sel.d + ' ' + MONTHS[sel.m - 1]) + ' की प्रेरणा';
+    var ul = $('prList'); ul.textContent = '';
+    rows.forEach(function (r) {
+      var li = document.createElement('li'), ic = document.createElement('span'), bx = document.createElement('span'), t = document.createElement('span'), d = document.createElement('span');
+      ic.className = 'pr-ic'; ic.textContent = r[0]; t.className = 'pr-t'; t.textContent = r[1]; d.className = 'pr-d'; d.textContent = r[2];
+      bx.appendChild(t); bx.appendChild(d); li.appendChild(ic); li.appendChild(bx); ul.appendChild(li);
+    });
+    $('prSuv').textContent = suv;
+    prText = '🪷 ' + (isToday ? 'आज' : sel.d + ' ' + MONTHS[sel.m - 1]) + ' की प्रेरणा\n\n' +
+      rows.map(function (r) { return r[0] + ' ' + r[1] + ' (' + r[2] + ')'; }).join('\n') +
+      '\n\n💬 ' + suv + '\n\n🙏 जैन पंचांग: ' + location.origin + location.pathname;
+  }
+  $('prShare').addEventListener('click', function () {
+    if (!prText) return;
+    if (navigator.share) { navigator.share({ text: prText }).catch(function () {}); }
+    else window.open('https://wa.me/?text=' + encodeURIComponent(prText), '_blank');
+  });
+
   function render() {
     var now = Date.now(), today = panchangDay(now);
     var sel = manualSel || today;
@@ -1942,6 +2076,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       else if (now < D.rise) { ns = sunriseSet(sel.y, sel.m, sel.d - 1).set; ne = D.rise; night = true; nt = (now - ns) / (ne - ns); }
     }
     hero.className = 'hero' + (night ? ' night' : '');
+    renderPrerna(D, sel, isToday, now);
     if (isToday) greetOnce(now >= D.set || now < D.rise - 96 * 60000, sel); /* रात = सूर्यास्त के बाद, या ब्रह्म मुहूर्त (सूर्योदय से 96 मिनट पहले) से पहले */
     if (night) {
       $('lblL').textContent = 'सूर्यास्त'; $('riseTxt').innerHTML = timeHtml(ns);
