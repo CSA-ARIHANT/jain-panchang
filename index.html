@@ -632,6 +632,8 @@ img, svg, input, select, textarea { max-width: 100%; }
 .greet-ic { font-size: 2.6rem; line-height: 1; margin-bottom: 10px; }
 .greet-tx { margin: 0; font-family: var(--f-display); font-size: 1.35rem; line-height: 1.5; font-weight: 700; }
 .greet-box:not(.night) .greet-tx { color: var(--tithi-ink, var(--accent-deep)); }
+.greet-tt { margin: 0 0 8px; font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+.greet-sb { margin: 8px 0 0; font-size: .95rem; opacity: .85; }
 .greet-ok { margin-top: 18px; border: 0; border-radius: 999px; padding: 10px 26px; font: inherit; font-weight: 700; color: var(--accent-ink); background: var(--accent); }
 .greet-x { position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border: 0; background: transparent; color: inherit; font-size: 1.2rem; opacity: .7; }
 .greet-bar { position: absolute; left: 22px; right: 22px; bottom: 9px; height: 3px; border-radius: 3px; background: currentColor; opacity: .25; transform-origin: left; }
@@ -1086,7 +1088,9 @@ img, svg, input, select, textarea { max-width: 100%; }
   <div class="greet-box" id="greetBox">
     <button type="button" class="greet-x" id="greetX" aria-label="बंद करें">✕</button>
     <div class="greet-ic" id="greetIc" aria-hidden="true"></div>
+    <p class="greet-tt" id="greetTt" hidden></p>
     <p class="greet-tx" id="greetTx"></p>
+    <p class="greet-sb" id="greetSb" hidden></p>
     <button type="button" class="greet-ok" id="greetOk">ठीक है 🙏</button>
     <div class="greet-bar" aria-hidden="true"></div>
   </div>
@@ -1843,19 +1847,47 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     ov.classList.remove('show');
     setTimeout(function () { ov.hidden = true; }, 350);
   }
-  function greetOnce(night, sel) {
-    if (greetShown) return;
-    greetShown = true;
-    var k = 'panchangGreet' + (night ? 'N' : 'D'), tag = sel.y + '-' + sel.m + '-' + sel.d, last = null;
-    try { last = localStorage.getItem(k); } catch (e) {}
-    if (last === tag) return;
-    try { localStorage.setItem(k, tag); } catch (e) {}
-    $('greetIc').textContent = night ? '📿' : '🙏';
-    $('greetTx').textContent = night ? 'सोने से पूर्व पाँच नवकार सूत्र का जाप करें' : 'उठने के पश्चात माता-पिता / बड़ों के चरण स्पर्श करें';
+  function greetPakkhi(sel) {
+    var base = Date.UTC(sel.y, sel.m - 1, sel.d), best = null;
+    PAKKHI.forEach(function (r) {
+      var df = Math.round((Date.UTC(r[2], r[3] - 1, r[4]) - base) / 864e5);
+      if (df >= 0 && df <= 2 && (!best || df < best.df)) best = { df: df, r: r };
+    });
+    return best;
+  }
+  function greetShow(icon, title, text, sub, night) {
+    $('greetIc').textContent = icon;
+    $('greetTt').textContent = title || ''; $('greetTt').hidden = !title;
+    $('greetTx').textContent = text;
+    $('greetSb').textContent = sub || ''; $('greetSb').hidden = !sub;
     $('greetBox').className = 'greet-box' + (night ? ' night' : '');
     var ov = $('greetOv'); ov.hidden = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('show'); }); });
     greetTimer = setTimeout(greetClose, 10000);
+  }
+  function greetOnce(night, sel) {
+    if (greetShown) return;
+    greetShown = true;
+    var tag = sel.y + '-' + sel.m + '-' + sel.d, last = null, pk = greetPakkhi(sel);
+    /* पक्खी से 2 दिन पहले, 1 दिन पहले और पक्खी के दिन: अलग पॉपअप, दिन में एक बार */
+    if (pk) {
+      try { last = localStorage.getItem('panchangGreetP'); } catch (e) {}
+      if (last !== tag) {
+        try { localStorage.setItem('panchangGreetP', tag); } catch (e) {}
+        var nm = pk.r[0] + ' ' + (pk.r[6] || PK_NAME[pk.r[1]]);
+        var when = pk.df === 0 ? 'आज' : pk.df === 1 ? 'कल' : 'परसों';
+        greetShow('🪷', pk.df === 0 ? 'आज पक्खी पर्व है' : pk.df === 1 ? 'कल पक्खी पर्व है' : 'पक्खी पर्व निकट है',
+          pk.df === 0 ? 'आज पक्खी प्रतिक्रमण अवश्य करें' : 'पक्खी प्रतिक्रमण करने की प्रेरणा लें',
+          when + ' पक्खी (' + nm + ')', night);
+        return;
+      }
+    }
+    var k = 'panchangGreet' + (night ? 'N' : 'D');
+    last = null;
+    try { last = localStorage.getItem(k); } catch (e) {}
+    if (last === tag) return;
+    try { localStorage.setItem(k, tag); } catch (e) {}
+    greetShow(night ? '📿' : '🙏', '', night ? 'सोने से पूर्व पाँच नवकार सूत्र का जाप करें' : 'उठने के पश्चात माता-पिता / बड़ों के चरण स्पर्श करें', '', night);
   }
   $('greetX').addEventListener('click', greetClose);
   $('greetOk').addEventListener('click', greetClose);
