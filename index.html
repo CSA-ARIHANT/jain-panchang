@@ -3,6 +3,13 @@
 <title>जैन पंचांग</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('panchangTheme');}catch(e){}if(t!=='dark'&&t!=='light')t='light';document.documentElement.setAttribute('data-theme',t);})();</script>
 <meta name="theme-color" content="#7A50E2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="जैन पंचांग">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap">
@@ -653,6 +660,27 @@ img, svg, input, select, textarea { max-width: 100%; }
 .greet-bar { position: absolute; left: 22px; right: 22px; bottom: 9px; height: 3px; border-radius: 3px; background: currentColor; opacity: .25; transform-origin: left; }
 .greet-ov.show .greet-bar { animation: greetbar 10s linear forwards; }
 @keyframes greetbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ===== नवकार जाप, इंस्टॉल, कैलेंडर ===== */
+.jaap-tap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: min(300px, 82vw); aspect-ratio: 1; margin: 16px auto 8px; border-radius: 50%; border: 6px solid var(--accent); background: radial-gradient(circle at 50% 38%, var(--surface), var(--now-bg)); color: var(--ink); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+.jaap-tap:active { transform: scale(.96); }
+.jaap-tap.done { animation: jaapDone .6s; }
+@keyframes jaapDone { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 36px transparent; } }
+.jaap-num { font-family: var(--f-display); font-size: 5rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.jaap-of { color: var(--muted); font-size: .95rem; }
+.jaap-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 4px 0; }
+.jaap-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .12s; }
+.jaap-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; text-align: center; }
+.jaap-stats div { border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; }
+.jaap-stats b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.jaap-stats span { color: var(--muted); font-size: .8rem; }
+.jaap-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.jaap-btns button, .cal-btn, .install-btn { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 600; }
+.jaap-btns button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.cal-btn { margin-top: 10px; width: 100%; }
+.install-btn { display: block; width: 100%; background: var(--accent); color: var(--accent-ink); }
+.install-btn[hidden] { display: none; }
+.install-tip { font-size: .85rem; color: var(--muted); margin: 6px 4px 0; }
 </style>
   <header class="top">
     <div class="brand-wrap">
@@ -688,7 +716,7 @@ img, svg, input, select, textarea { max-width: 100%; }
   </script>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="विभाग"><button type="button" role="tab" id="t-home" data-tab="home" aria-selected="true"><span class="ti">🏠</span><span>होम</span></button><button type="button" role="tab" id="t-pach" data-tab="pach" aria-selected="false"><span class="ti">📖</span><span>पच्चक्खाण</span></button><button type="button" role="tab" id="t-ch" data-tab="ch" aria-selected="false"><span class="ti">🕰️</span><span>चौघड़िया</span></button><button type="button" role="tab" id="t-muh" data-tab="muh" aria-selected="false"><span class="ti">☀️</span><span>मुहूर्त</span></button><button type="button" role="tab" id="t-pk" data-tab="pk" aria-selected="false"><span class="ti">📅</span><span>पक्खी</span></button><button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreGrid" aria-selected="false"><span class="ti">⋯</span><span>अन्य</span></button></nav>
-  <div class="more-grid" id="moreGrid" role="tablist" aria-label="अन्य विभाग" hidden><button type="button" role="tab" id="t-kal" data-tab="kal" aria-selected="false"><span class="ti">🌼</span><span>कल्याणक</span></button><button type="button" role="tab" id="t-parv" data-tab="parv" aria-selected="false"><span class="ti">🚩</span><span>जैन पर्व</span></button><button type="button" role="tab" id="t-dpv" data-tab="dpv" aria-selected="false"><span class="ti">🪔</span><span>दीपावली पूजन</span></button><button type="button" role="tab" id="t-arya" data-tab="arya" aria-selected="false"><span class="ti">🎉</span><span>त्यौहार</span></button><button type="button" role="tab" id="t-avk" data-tab="avk" aria-selected="false"><span class="ti">💼</span><span>अवकाश</span></button><button type="button" role="tab" id="t-det" data-tab="det" aria-selected="false"><span class="ti">📜</span><span>पंचांग विवरण</span></button><button type="button" role="tab" id="t-fb" data-tab="fb" aria-selected="false"><span class="ti">💬</span><span>फीडबैक</span></button></div>
+  <div class="more-grid" id="moreGrid" role="tablist" aria-label="अन्य विभाग" hidden><button type="button" role="tab" id="t-kal" data-tab="kal" aria-selected="false"><span class="ti">🌼</span><span>कल्याणक</span></button><button type="button" role="tab" id="t-parv" data-tab="parv" aria-selected="false"><span class="ti">🚩</span><span>जैन पर्व</span></button><button type="button" role="tab" id="t-dpv" data-tab="dpv" aria-selected="false"><span class="ti">🪔</span><span>दीपावली पूजन</span></button><button type="button" role="tab" id="t-arya" data-tab="arya" aria-selected="false"><span class="ti">🎉</span><span>त्यौहार</span></button><button type="button" role="tab" id="t-avk" data-tab="avk" aria-selected="false"><span class="ti">💼</span><span>अवकाश</span></button><button type="button" role="tab" id="t-det" data-tab="det" aria-selected="false"><span class="ti">📜</span><span>पंचांग विवरण</span></button><button type="button" role="tab" id="t-jaap" data-tab="jaap" aria-selected="false"><span class="ti">📿</span><span>नवकार जाप</span></button><button type="button" role="tab" id="t-fb" data-tab="fb" aria-selected="false"><span class="ti">💬</span><span>फीडबैक</span></button></div>
   <div class="tabpanel" id="p-home" role="tabpanel">
   <div class="home-grid">
   <div class="home-main">
@@ -774,7 +802,30 @@ img, svg, input, select, textarea { max-width: 100%; }
     <div class="cal-legend"><span><i></i>जैन पर्व / कल्याणक</span><span><i class="p"></i>पक्खी</span><span><i class="n"></i>अवकाश</span></div>
   </section>
   </div>
+  <div style="order:9"><button type="button" class="install-btn" id="installBtn" hidden>📲 होम स्क्रीन पर ऐप जोड़ें</button><p class="install-tip" id="installTip" hidden></p></div>
   </div>
+  </div>
+
+  <div class="tabpanel" id="p-jaap" role="tabpanel" hidden>
+  <section class="card jaap" aria-labelledby="jaapTitle">
+    <h2 id="jaapTitle">नवकार जाप / माला</h2>
+    <p class="sub">णमो अरिहंताणं · हर बार गोले को दबाएँ · 108 पर एक माला पूरी</p>
+    <button type="button" class="jaap-tap" id="jaapTap" aria-label="जाप की गिनती बढ़ाएँ"><span class="jaap-num" id="jaapNum">0</span><span class="jaap-of">/ 108 · माला <b id="jaapMala">0</b></span></button>
+    <div class="jaap-bar" aria-hidden="true"><i id="jaapBar"></i></div>
+    <div class="jaap-stats">
+      <div><b id="jaapToday">0</b><span>आज की गिनती</span></div>
+      <div><b id="jaapTodayMala">0</b><span>आज की माला</span></div>
+      <div><b id="jaapTotal">0</b><span>कुल गिनती</span></div>
+    </div>
+    <div class="jaap-btns">
+      <button type="button" id="jaapUndo">↩︎ एक पीछे</button>
+      <button type="button" id="jaapReset">🔄 माला शून्य</button>
+      <button type="button" id="jaapVib" aria-pressed="true">📳 कंपन</button>
+      <button type="button" id="jaapWake" aria-pressed="false">🔆 स्क्रीन चालू रखें</button>
+      <button type="button" id="jaapAll">🗑️ सब मिटाएँ</button>
+    </div>
+    <p class="sub">गिनती इसी फ़ोन में सेव रहती है; ऐप बंद करके खोलने पर भी वहीं से आगे बढ़ेगी।</p>
+  </section>
   </div>
 
   <div class="tabpanel" id="p-pach" role="tabpanel" hidden>
@@ -830,6 +881,7 @@ img, svg, input, select, textarea { max-width: 100%; }
       </div>
     </div>
     <p class="sub" id="pkSub"></p>
+    <button type="button" class="cal-btn" data-cal="pk">📆 आगामी पक्खी कैलेंडर में जोड़ें (याद के साथ)</button>
     <div class="scrollbox" id="pkList"></div>
   </section>
 
@@ -847,6 +899,7 @@ img, svg, input, select, textarea { max-width: 100%; }
       </div>
     </div>
     <p class="sub" id="kalSub"></p>
+    <button type="button" class="cal-btn" data-cal="k">📆 आगामी कल्याणक कैलेंडर में जोड़ें (याद के साथ)</button>
     <div class="scrollbox" id="kalList"></div>
   </section>
 
@@ -864,6 +917,7 @@ img, svg, input, select, textarea { max-width: 100%; }
       </div>
     </div>
     <p class="sub" id="parvSub"></p>
+    <button type="button" class="cal-btn" data-cal="j">📆 आगामी जैन पर्व कैलेंडर में जोड़ें (याद के साथ)</button>
     <div class="scrollbox" id="parvList"></div>
   </section>
 
@@ -1837,8 +1891,8 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     for (i = 0; i < bs.length; i++) bs[i].addEventListener('scroll', function () { this.setAttribute('data-st', String(this.scrollTop)); }, { passive: true });
   })();
 
-  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'fb'];
-  var MORE = ['kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'fb'];
+  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb'];
+  var MORE = ['kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb'];
   function showTab(id) {
     TABIDS.forEach(function (t) {
       var p = $('p-' + t), b = $('t-' + t);
@@ -1858,6 +1912,109 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
   }
   $('tabs').addEventListener('click', tabClick);
   $('moreGrid').addEventListener('click', tabClick);
+
+  /* ===== कैलेंडर में जोड़ें (.ics) ===== */
+  (function () {
+    var NAMES = { pk: 'पक्खी', k: 'कल्याणक', j: 'जैन पर्व' };
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    function ds(y, m, d) { return '' + y + p2(m) + p2(d); }
+    function esc(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+    function fold(l) { var o = [], i = 0; while (l.length - i > 60) { o.push(l.substr(i, 60)); i += 60; } o.push(l.substr(i)); return o.join('\r\n '); }
+    function buildICS(k) {
+      var t = panchangDay(Date.now()), tk = key3(t.y, t.m, t.d), items = getItems(k).filter(function (it) { return it.key >= tk; });
+      var now = new Date(), stamp = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
+      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jain Panchang//HI', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:जैन पंचांग - ' + NAMES[k]];
+      items.forEach(function (it) {
+        var title, desc, nx = new Date(Date.UTC(it.y, it.m - 1, it.d + 1));
+        if (k === 'pk') { title = (it.r[6] || PK_NAME[it.r[1]]) + ' (' + it.r[0] + ')'; desc = 'पक्खी · जैन पंचांग'; }
+        else { title = it.ev[0].t; desc = it.ev.map(function (e) { return e.t; }).join(' / '); }
+        L.push('BEGIN:VEVENT', 'UID:' + ds(it.y, it.m, it.d) + '-' + k + '@jainpanchang', 'DTSTAMP:' + stamp,
+          'DTSTART;VALUE=DATE:' + ds(it.y, it.m, it.d), 'DTEND;VALUE=DATE:' + ds(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate()),
+          fold('SUMMARY:' + esc(title)), fold('DESCRIPTION:' + esc(desc)), 'TRANSP:TRANSPARENT',
+          'BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:कल - ' + esc(title)), 'TRIGGER:-PT15H', 'END:VALARM',
+          'BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:आज - ' + esc(title)), 'TRIGGER:PT6H', 'END:VALARM',
+          'END:VEVENT');
+      });
+      L.push('END:VCALENDAR');
+      return { text: L.join('\r\n') + '\r\n', n: items.length };
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-cal]') : null; if (!b) return;
+      var k = b.getAttribute('data-cal'), r = buildICS(k), old = b.textContent;
+      if (!r.n) { b.textContent = 'आगे कोई तारीख़ नहीं है'; setTimeout(function () { b.textContent = old; }, 2500); return; }
+      var blob = new Blob([r.text], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'jain-' + k + '.ics'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      b.textContent = '✅ ' + r.n + ' तारीख़ें तैयार, फ़ाइल खोलकर कैलेंडर चुनें';
+      setTimeout(function () { b.textContent = old; }, 5000);
+    });
+  })();
+
+  /* ===== नवकार जाप / माला ===== */
+  (function () {
+    var KEY = 'jaapV1', st = { n: 0, mala: 0, day: 0, today: 0, todayMala: 0, total: 0, vib: true };
+    function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) for (var k in st) if (k in v) st[k] = v[k]; } catch (e) {} }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+    function dk() { var t = panchangDay(Date.now()); return key3(t.y, t.m, t.d); }
+    function rollDay() { var d = dk(); if (st.day !== d) { st.day = d; st.today = 0; st.todayMala = 0; } }
+    function buzz(ms) { if (st.vib && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
+    var tap = $('jaapTap'); if (!tap) return;
+    function paint() {
+      rollDay();
+      $('jaapNum').textContent = st.n; $('jaapMala').textContent = st.mala;
+      $('jaapBar').style.width = (st.n / 108 * 100) + '%';
+      $('jaapToday').textContent = st.today; $('jaapTodayMala').textContent = st.todayMala; $('jaapTotal').textContent = st.total;
+      $('jaapVib').setAttribute('aria-pressed', st.vib ? 'true' : 'false');
+    }
+    tap.addEventListener('click', function () {
+      rollDay(); st.n++; st.today++; st.total++;
+      if (st.n >= 108) {
+        st.n = 0; st.mala++; st.todayMala++; buzz([120, 60, 120]);
+        tap.classList.remove('done'); void tap.offsetWidth; tap.classList.add('done');
+      } else buzz(12);
+      save(); paint();
+    });
+    $('jaapUndo').addEventListener('click', function () {
+      rollDay();
+      if (st.n === 0) { if (st.mala === 0) return; st.mala--; st.n = 108; if (st.todayMala > 0) st.todayMala--; }
+      st.n--; if (st.today > 0) st.today--; if (st.total > 0) st.total--;
+      save(); paint();
+    });
+    $('jaapReset').addEventListener('click', function () { if (st.n && confirm('इस माला की गिनती शून्य करें?')) { st.n = 0; save(); paint(); } });
+    $('jaapAll').addEventListener('click', function () {
+      if (confirm('सारी गिनती (आज, माला और कुल) मिटा दें? यह वापस नहीं आएगी।')) { st.n = 0; st.mala = 0; st.today = 0; st.todayMala = 0; st.total = 0; save(); paint(); }
+    });
+    $('jaapVib').addEventListener('click', function () { st.vib = !st.vib; save(); paint(); });
+    var wl = null, wb = $('jaapWake');
+    function wakeOn() { if (!navigator.wakeLock) return Promise.resolve(false); return navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { if (wl === l) wl = null; }); return true; }).catch(function () { return false; }); }
+    if (!navigator.wakeLock) wb.hidden = true;
+    wb.addEventListener('click', function () {
+      if (wl) { wl.release(); wl = null; wb.setAttribute('aria-pressed', 'false'); }
+      else wakeOn().then(function (ok) { wb.setAttribute('aria-pressed', ok ? 'true' : 'false'); });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { rollDay(); paint(); if (wb.getAttribute('aria-pressed') === 'true' && !wl) wakeOn(); }
+    });
+    load(); paint();
+  })();
+
+  /* ===== होम स्क्रीन पर ऐप (PWA) ===== */
+  (function () {
+    var btn = $('installBtn'), tip = $('installTip'), dp = null;
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+    if (!btn || standalone) return;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; btn.hidden = false; });
+    window.addEventListener('appinstalled', function () { btn.hidden = true; tip.hidden = true; dp = null; });
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { btn.hidden = false; }
+    btn.addEventListener('click', function () {
+      if (dp) { dp.prompt(); dp.userChoice.then(function () { dp = null; btn.hidden = true; }); return; }
+      tip.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? 'Safari में नीचे शेयर (⬆️) दबाएँ, फिर "Add to Home Screen" चुनें।'
+        : 'ब्राउज़र के मेन्यू (⋮) में "Install app" या "Add to Home screen" चुनें।';
+      tip.hidden = false;
+    });
+  })();
 
   var manualSel = null, tab = 'day', userTab = false, chKind = 'ch';
 
