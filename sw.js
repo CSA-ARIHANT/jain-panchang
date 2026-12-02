@@ -1,10 +1,15 @@
-/* जैन पंचांग - ऑफ़लाइन चलने के लिए service worker */
-var CACHE = 'jain-panchang-v2';
+/* जैन पंचांग - ऑफ़लाइन चलने और अपडेट पॉपअप के लिए service worker
+   हर नए संस्करण पर नीचे CACHE का नाम बदलें (v3 → v4 ...), तभी पुराने ऐप में अपडेट पॉपअप आएगा। */
+var CACHE = 'jain-panchang-v4';
 var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'share-card.js', 'features.js'];
 self.addEventListener('install', function (e) {
+  /* skipWaiting यहाँ नहीं: नया संस्करण तब चालू होता है जब यूज़र "अभी अपडेट करें" दबाए */
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); });
-  }).then(function () { return self.skipWaiting(); }));
+    return Promise.all(SHELL.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); }));
+  }));
+});
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
@@ -14,6 +19,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== 'GET') return;
+  if (/version\.json$/.test(u.pathname)) return;      /* संस्करण की जाँच हमेशा सीधे नेटवर्क से */
   var ok = u.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if (!ok) return; /* supabase आदि सीधे नेटवर्क से */
   e.respondWith(caches.match(r).then(function (hit) {

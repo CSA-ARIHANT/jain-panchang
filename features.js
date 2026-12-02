@@ -17,97 +17,15 @@
   function todayKey() { var p = todayParts(); return key(p.y, p.m, p.d); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
 
-  /* ---------- भाषा ---------- */
-  var DICT = {
-    'होम': ['હોમ', 'Home'], 'पच्चक्खाण': ['પચ્ચક્ખાણ', 'Pachchakkhan'], 'चौघड़िया': ['ચોઘડિયા', 'Choghadiya'],
-    'मुहूर्त': ['મુહૂર્ત', 'Muhurat'], 'पक्खी': ['પક્ખી', 'Pakkhi'], 'अन्य': ['અન્ય', 'More'],
-    'कल्याणक': ['કલ્યાણક', 'Kalyanak'], 'जैन पर्व': ['જૈન પર્વ', 'Jain Parv'], 'दीपावली पूजन': ['દીપાવલી પૂજન', 'Diwali Pujan'],
-    'त्यौहार': ['તહેવાર', 'Festivals'], 'अवकाश': ['રજા', 'Holidays'], 'पंचांग विवरण': ['પંચાંગ વિગત', 'Panchang Details'],
-    'फीडबैक': ['ફીડબેક', 'Feedback'], 'जाप': ['જાપ', 'Jap'], 'तप डायरी': ['તપ ડાયરી', 'Tap Diary'], 'सूत्र': ['સૂત્ર', 'Sutras'],
-    'क्षमापना कार्ड': ['ક્ષમાપના કાર્ડ', 'Kshamapana Card'], 'जन्म तिथि': ['જન્મ તિથિ', 'Birth Tithi'],
-    'आज का जैन पंचांग': ['આજનું જૈન પંચાંગ', "Today's Jain Panchang"], 'नक्षत्र': ['નક્ષત્ર', 'Nakshatra'],
-    'सूर्योदय': ['સૂર્યોદય', 'Sunrise'], 'सूर्यास्त': ['સૂર્યાસ્ત', 'Sunset'], 'दिनमान': ['દિનમાન', 'Day length'],
-    'रात्रिमान': ['રાત્રિમાન', 'Night length'], 'अगला सूर्योदय': ['આગલો સૂર્યોદય', 'Next sunrise'],
-    'आज और अभी': ['આજે અને અત્યારે', 'Today & Now'], 'मासिक कैलेंडर': ['માસિક કેલેન્ડર', 'Monthly Calendar'],
-    'पंचांग शेयर करें': ['પંચાંગ શેર કરો', 'Share Panchang'], 'आज का विशेष :': ['આજનું વિશેષ :', 'Special today :'],
-    'आगामी प्रमुख आयोजन': ['આગામી મુખ્ય કાર્યક્રમો', 'Upcoming Events'], 'आज': ['આજે', 'Today'],
-    'सुधार / फीडबैक': ['સુધારો / ફીડબેક', 'Corrections / Feedback'], 'जैन पंचांग': ['જૈન પંચાંગ', 'Jain Panchang'],
-    'आचार-विचार, त्याग और साधना का कालदर्शक': ['આચાર-વિચાર, ત્યાગ અને સાધનાનું કાળદર્શક', 'A calendar of conduct, renunciation and sadhana'],
-    'श्री अरिहंत विकास समिति': ['શ્રી અરિહંત વિકાસ સમિતિ', 'Shri Arihant Vikas Samiti'],
-    'ठीक है 🙏': ['બરાબર 🙏', 'OK 🙏'], 'पक्खी पर्व निकट है': ['પક્ખી પર્વ નજીક છે', 'Pakkhi is near'],
-    'कल पक्खी पर्व है': ['કાલે પક્ખી પર્વ છે', 'Pakkhi is tomorrow'], 'आज पक्खी पर्व है': ['આજે પક્ખી પર્વ છે', 'Pakkhi is today'],
-    'पक्खी प्रतिक्रमण करने की प्रेरणा लें': ['પક્ખી પ્રતિક્રમણ કરવાની પ્રેરણા લો', 'Be inspired to do Pakkhi Pratikraman'],
-    'आज पक्खी प्रतिक्रमण अवश्य करें': ['આજે પક્ખી પ્રતિક્રમણ અવશ્ય કરો', 'Do Pakkhi Pratikraman today'],
-    'सोने से पूर्व पाँच नवकार सूत्र का जाप करें': ['સૂતા પહેલાં પાંચ નવકાર સૂત્રનો જાપ કરો', 'Chant five Navkar sutras before sleeping'],
-    'उठने के पश्चात माता-पिता / बड़ों के चरण स्पर्श करें': ['ઊઠ્યા પછી માતા-પિતા / વડીલોના ચરણસ્પર્શ કરો', 'After waking up, touch the feet of parents and elders'],
-    'आज की प्रेरणा': ['આજની પ્રેરણા', "Today's Inspiration"], 'आज का सुविचार': ['આજનો સુવિચાર', 'Thought of the day'],
-    '📤 WhatsApp पर शेयर करें': ['📤 WhatsApp પર શેર કરો', '📤 Share on WhatsApp'],
-    'हरी सब्ज़ी (लीलोत्तरी) का त्याग करें': ['લીલોતરીનો ત્યાગ કરો', 'Avoid green vegetables today'],
-    'चौविहार: भोजन सूर्यास्त से पहले करें': ['ચોવિહાર: ભોજન સૂર્યાસ્ત પહેલાં કરો', 'Chauvihar: finish dinner before sunset'],
-    'शांत मन से दिन का समापन करें': ['શાંત મનથી દિવસ પૂર્ણ કરો', 'End the day with a calm mind'],
-    'दर्शन, पूजा और जाप का दिन': ['દર્શન, પૂજા અને જાપનો દિવસ', 'A day for darshan, puja and jap'],
-    'पहले से तैयारी रखें': ['પહેલાંથી તૈયારી રાખો', 'Prepare in advance'],
-    'शुभकामनाएँ और आशीर्वाद दें': ['શુભકામનાઓ અને આશીર્વાદ આપો', 'Send wishes and blessings'],
-    'सूर्योदय के 48 मिनट बाद': ['સૂર્યોદયના 48 મિનિટ પછી', '48 minutes after sunrise'],
-    /* नई सुविधाएँ */
-        '🌿 तप डायरी': ['🌿 તપ ડાયરી', '🌿 Tap Diary'], 'उपवास': ['ઉપવાસ', 'Upvas'], 'आयंबिल': ['આયંબિલ', 'Ayambil'],
-    'एकासना': ['એકાસણું', 'Ekasana'], 'बियासना': ['બિયાસણું', 'Biyasana'], 'नवकारशी': ['નવકારશી', 'Navkarshi'],
-    'चौविहार': ['ચોવિહાર', 'Chauvihar'], 'सामायिक': ['સામાયિક', 'Samayik'], 'प्रतिक्रमण': ['પ્રતિક્રમણ', 'Pratikraman'],
-    'पूजा / दर्शन': ['પૂજા / દર્શન', 'Puja / Darshan'], 'स्वाध्याय': ['સ્વાધ્યાય', 'Swadhyay'],
-    'लगातार दिन': ['સતત દિવસ', 'Day streak'], 'इस माह का हिसाब': ['આ મહિનાનો હિસાબ', "This month's tally"],
-    '📜 सूत्र': ['📜 સૂત્ર', '📜 Sutras'], 'जाप करें': ['જાપ કરો', 'Chant'],
-    '💌 क्षमापना कार्ड': ['💌 ક્ષમાપના કાર્ડ', '💌 Kshamapana Card'], 'आपका नाम': ['તમારું નામ', 'Your name'],
-    'कार्ड बनाएँ': ['કાર્ડ બનાવો', 'Create card'], 'शेयर करें': ['શેર કરો', 'Share'], 'डाउनलोड': ['ડાઉનલોડ', 'Download'],
-    '🎂 जैन जन्म-तिथि': ['🎂 જૈન જન્મ-તિથિ', '🎂 Jain Birth-Tithi'], 'नाम': ['નામ', 'Name'], 'सहेजें': ['સાચવો', 'Save'],
-    'हटाएँ': ['હટાવો', 'Remove'], '📆 कैलेंडर में जोड़ें': ['📆 કેલેન્ડરમાં ઉમેરો', '📆 Add to calendar'],
-    'नवकार जाप / माला': ['નવકાર જાપ / માળા', 'Navkar Jap / Mala'], 'नवकार जाप': ['નવકાર જાપ', 'Navkar Jap'], 'आज की गिनती': ['આજની ગણતરી', "Today's count"], 'आज की माला': ['આજની માળા', "Today's malas"], 'कुल गिनती': ['કુલ ગણતરી', 'Total count'], '📲 होम स्क्रीन पर ऐप जोड़ें': ['📲 હોમ સ્ક્રીન પર એપ ઉમેરો', '📲 Add app to home screen']
-  };
-  var lang = 'hi';
-  try { lang = localStorage.getItem('pjLang') || 'hi'; } catch (e) {}
-  function t(s) {
-    if (lang === 'hi') return s;
-    var d = DICT[s];
-    return d ? d[lang === 'gu' ? 0 : 1] : s;
-  }
-  window.PJ_T = t;
-  var REV = null;
-  function rev() {
-    if (REV) return REV;
-    REV = {};
-    Object.keys(DICT).forEach(function (k) { REV[DICT[k][0]] = k; REV[DICT[k][1]] = k; });
-    return REV;
-  }
-  function applyLang() {
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
-    while ((n = w.nextNode())) list.push(n);
-    var R = rev();
-    list.forEach(function (n) {
-      var raw = n.nodeValue, tx = raw.trim();
-      if (!tx || n.parentNode.closest('script,style,textarea,select,option,.nolang')) return;
-      var hi = DICT[tx] ? tx : R[tx];                 /* आज का मूल हिंदी रूप */
-      if (!hi) return;
-      var out = t(hi);
-      if (out !== tx) n.nodeValue = raw.replace(tx, out);
-    });
-    document.documentElement.lang = lang === 'hi' ? 'hi' : lang === 'gu' ? 'gu' : 'en';
-  }
-  window.PJ_apply = applyLang;
-  window.PJ_after = function () { if (lang !== 'hi') applyLang(); };
-  function setLang(l) {
-    lang = l; try { localStorage.setItem('pjLang', l); } catch (e) {}
-    markLang(); buildAll(); applyLang();
-  }
-  function markLang() {
-    var bs = $('langBox').querySelectorAll('button'), i;
-    for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-lang') === lang ? 'true' : 'false');
-  }
+  /* भाषा: ऐप सिर्फ़ हिंदी में है (गुजराती/English बटन हटा दिया गया) */
+  function t(s) { return s; }
+  function applyLang() {}
+  window.PJ_T = t; window.PJ_apply = applyLang; window.PJ_after = applyLang;
+  try { localStorage.removeItem('pjLang'); } catch (e) {}
+  document.documentElement.lang = 'hi';
 
   /* ---------- CSS ---------- */
   var css = '' +
-    '.util{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;flex-wrap:wrap}' +
-    '.lang{display:inline-flex;border:1px solid var(--card-ln,var(--line));border-radius:999px;overflow:hidden;background:var(--surface)}' +
-    '.lang button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:.85rem;padding:6px 12px}' +
-    '.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:700}' +
     '.inst{border:1px solid var(--card-ln,var(--line));border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;font-weight:700;color:var(--accent);background:var(--surface)}' +
     '.inst[hidden]{display:none}' +
     '.fx h2{margin:0 0 10px}' +
@@ -142,7 +60,14 @@
     /* कार्ड */
     '.wish canvas{width:100%;height:auto;border-radius:16px;margin-top:8px;background:#eee}' +
     /* जन्म तिथि */
-    '.bd-item{border-top:1px solid var(--line);padding:10px 0}.bd-item b{color:var(--ink)}';
+    '.bd-item{border-top:1px solid var(--line);padding:10px 0}.bd-item b{color:var(--ink)}' +
+    '.upd-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(30,18,64,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
+    '.upd-ov[hidden]{display:none}' +
+    '.upd-box{width:min(340px,100%);text-align:center;padding:26px 22px 22px;border-radius:26px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--card-ln,var(--line));box-shadow:0 18px 50px rgba(60,30,140,.35)}' +
+    '.upd-box h3{margin:6px 0 4px;font-size:1.25rem}.upd-box ul{text-align:left;margin:10px 0 14px;padding-left:20px;color:var(--ink);line-height:1.6}' +
+    '.upd-box button{width:100%;border:0;border-radius:999px;padding:12px;font:inherit;font-weight:700;color:var(--accent-ink,#fff);background:var(--accent)}' +
+    '.upd-box button:disabled{opacity:.6}' +
+    '.ver{text-align:center;color:var(--muted);font-size:.8rem;margin:6px 0 90px}';
   var st = el('style'); st.id = 'features-css'; st.textContent = css; document.head.appendChild(st);
 
   /* ---------- 4. तप डायरी ---------- */
@@ -418,9 +343,58 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   }
 
+  /* ---------- अपडेट पॉपअप ---------- */
+  /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
+  var APP_VERSION = '2.1';
+  var updShown = false;
+  function showUpdate(worker) {
+    if (updShown) return; updShown = true;
+    var ov = el('div', 'upd-ov'); ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+    var box = el('div', 'upd-box'); ov.appendChild(box);
+    box.appendChild(el('div', '', '🔄')).style.fontSize = '2.4rem';
+    box.appendChild(el('h3', '', t('नया अपडेट उपलब्ध है')));
+    var ul = el('ul'); box.appendChild(ul);
+    var btn = el('button', '', t('अभी अपडेट करें')); btn.type = 'button'; box.appendChild(btn);
+    function notes(a) { clear(ul); ul.hidden = !a.length; a.forEach(function (x) { ul.appendChild(el('li', '', x)); }); }
+    notes([]);
+    fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.notes) notes(j.notes.slice(0, 4));
+      if (j && j.version) box.firstChild.nextSibling.textContent = t('नया अपडेट उपलब्ध है') + ' (' + j.version + ')';
+    }).catch(function () {});
+    var done = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (done) return; done = true; location.reload(); });
+    btn.addEventListener('click', function () {
+      btn.disabled = true; btn.textContent = t('अपडेट हो रहा है…');
+      try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
+      setTimeout(function () { if (!done) location.reload(); }, 6000);   /* किसी वजह से संकेत न आए तो भी नया संस्करण खुले */
+    });
+    document.body.appendChild(ov);
+  }
+  function watchUpdates() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return;
+      function track(w) {
+        if (!w) return;
+        if (w.state === 'installed') { if (navigator.serviceWorker.controller) showUpdate(w); return; }
+        w.addEventListener('statechange', function () { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(w); });
+      }
+      track(reg.waiting); track(reg.installing);
+      reg.addEventListener('updatefound', function () { track(reg.installing); });
+      function check() { reg.update().catch(function () {}); }
+      check();
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+      setInterval(check, 30 * 60 * 1000);
+    });
+  }
+  window.addEventListener('load', function () { setTimeout(watchUpdates, 1500); });
+  (function () {
+    var vb = $('visitorBox'); if (!vb || document.querySelector('.ver')) return;
+    var p = el('p', 'ver', 'संस्करण ' + APP_VERSION); vb.parentNode.insertBefore(p, vb.nextSibling);
+  })();
+
   /* ---------- सब जोड़ना ---------- */
   window.PJ_showTab = function (id) { var b = $('t-' + id); if (b) b.click(); };
   function buildAll() { buildTap(); buildSutra(); buildWish(); buildBday(); }
-  $('langBox').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-lang]'); if (b) setLang(b.getAttribute('data-lang')); });
-  markLang(); buildAll(); applyLang();
+  buildAll();
 })();
