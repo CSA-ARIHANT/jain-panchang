@@ -715,8 +715,10 @@ img, svg, input, select, textarea { max-width: 100%; }
     window.onerror = function (m, u, l, c) { var d = document.getElementById('diag'); if (d) d.textContent = 'JS त्रुटि: ' + m + ' (' + l + ':' + c + ')'; };
   </script>
 
+  <div class="util" id="util"><div class="lang" id="langBox" role="group" aria-label="भाषा"><button type="button" data-lang="hi">हिंदी</button><button type="button" data-lang="gu">ગુજરાતી</button><button type="button" data-lang="en">English</button></div></div>
+
   <nav class="tabs" id="tabs" role="tablist" aria-label="विभाग"><button type="button" role="tab" id="t-home" data-tab="home" aria-selected="true"><span class="ti">🏠</span><span>होम</span></button><button type="button" role="tab" id="t-pach" data-tab="pach" aria-selected="false"><span class="ti">📖</span><span>पच्चक्खाण</span></button><button type="button" role="tab" id="t-ch" data-tab="ch" aria-selected="false"><span class="ti">🕰️</span><span>चौघड़िया</span></button><button type="button" role="tab" id="t-muh" data-tab="muh" aria-selected="false"><span class="ti">☀️</span><span>मुहूर्त</span></button><button type="button" role="tab" id="t-pk" data-tab="pk" aria-selected="false"><span class="ti">📅</span><span>पक्खी</span></button><button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreGrid" aria-selected="false"><span class="ti">⋯</span><span>अन्य</span></button></nav>
-  <div class="more-grid" id="moreGrid" role="tablist" aria-label="अन्य विभाग" hidden><button type="button" role="tab" id="t-kal" data-tab="kal" aria-selected="false"><span class="ti">🌼</span><span>कल्याणक</span></button><button type="button" role="tab" id="t-parv" data-tab="parv" aria-selected="false"><span class="ti">🚩</span><span>जैन पर्व</span></button><button type="button" role="tab" id="t-dpv" data-tab="dpv" aria-selected="false"><span class="ti">🪔</span><span>दीपावली पूजन</span></button><button type="button" role="tab" id="t-arya" data-tab="arya" aria-selected="false"><span class="ti">🎉</span><span>त्यौहार</span></button><button type="button" role="tab" id="t-avk" data-tab="avk" aria-selected="false"><span class="ti">💼</span><span>अवकाश</span></button><button type="button" role="tab" id="t-det" data-tab="det" aria-selected="false"><span class="ti">📜</span><span>पंचांग विवरण</span></button><button type="button" role="tab" id="t-jaap" data-tab="jaap" aria-selected="false"><span class="ti">📿</span><span>नवकार जाप</span></button><button type="button" role="tab" id="t-fb" data-tab="fb" aria-selected="false"><span class="ti">💬</span><span>फीडबैक</span></button></div>
+  <div class="more-grid" id="moreGrid" role="tablist" aria-label="अन्य विभाग" hidden><button type="button" role="tab" id="t-kal" data-tab="kal" aria-selected="false"><span class="ti">🌼</span><span>कल्याणक</span></button><button type="button" role="tab" id="t-parv" data-tab="parv" aria-selected="false"><span class="ti">🚩</span><span>जैन पर्व</span></button><button type="button" role="tab" id="t-dpv" data-tab="dpv" aria-selected="false"><span class="ti">🪔</span><span>दीपावली पूजन</span></button><button type="button" role="tab" id="t-arya" data-tab="arya" aria-selected="false"><span class="ti">🎉</span><span>त्यौहार</span></button><button type="button" role="tab" id="t-avk" data-tab="avk" aria-selected="false"><span class="ti">💼</span><span>अवकाश</span></button><button type="button" role="tab" id="t-det" data-tab="det" aria-selected="false"><span class="ti">📜</span><span>पंचांग विवरण</span></button><button type="button" role="tab" id="t-jaap" data-tab="jaap" aria-selected="false"><span class="ti">📿</span><span>नवकार जाप</span></button><button type="button" role="tab" id="t-fb" data-tab="fb" aria-selected="false"><span class="ti">💬</span><span>फीडबैक</span></button><button type="button" role="tab" id="t-tap" data-tab="tap" aria-selected="false"><span class="ti">🌿</span><span>तप डायरी</span></button><button type="button" role="tab" id="t-sutra" data-tab="sutra" aria-selected="false"><span class="ti">📜</span><span>सूत्र</span></button><button type="button" role="tab" id="t-wish" data-tab="wish" aria-selected="false"><span class="ti">💌</span><span>क्षमापना कार्ड</span></button><button type="button" role="tab" id="t-bday" data-tab="bday" aria-selected="false"><span class="ti">🎂</span><span>जन्म तिथि</span></button></div>
   <div class="tabpanel" id="p-home" role="tabpanel">
   <div class="home-grid">
   <div class="home-main">
@@ -1117,6 +1119,11 @@ img, svg, input, select, textarea { max-width: 100%; }
   <p class="note">गणना <span id="noteLoc">भीलवाड़ा (25.34° उ., 74.63° पू.)</span> के सूर्योदय और सूर्यास्त पर आधारित है। सूचियों में हर तारीख़ के नीचे सूर्योदय की हिंदी तिथि और मास मारवाड़ी (पूर्णिमान्त) गणना से दिया है, यानी वद पक्ष में अगला मास दिखता है; गुजराती (अमान्त) गणना में वही तिथि पिछले मास की होती है। धनतेरस और दीवाली में संध्या की तिथि, कालीचौदस में मध्यरात्रि की तिथि और नवपद ओली की शुरुआत में तिथि का पहला दिन माना गया है। बाकी पर्वों में सूर्योदय की तिथि ली है, तिथि घटने पर पिछला दिन और बढ़ने पर अगला दिन। पक्खी की तारीख़ें श्रमण संघीय पक्खी पत्र 2026-27 से ली हैं, और ओली, दीवाली, निर्वाण कल्याणक, संवत्सरी और ज्ञानपंचमी की तारीख़ें उसी से मिलाई गई हैं। पर्व और संवत्सरी तय करने से पहले स्थानीय पंचांग से मिलान करें। तीर्थंकर कल्याणक और जैन पर्व / उत्सव की सूची पद्मोदय जैन कैलेंडर 2026 और "महत्वपूर्ण दिन मार्च 2026 – अप्रैल 2027" की एक्सेल सूची से बनी है (दीक्षा, जन्म जयन्ती, पद ग्रहण और देवलोक दिवस सहित); इनमें 2026 के बाद की तारीख़ें एक्सेल के अनुसार हैं और बाकी जैन त्यौहार गणना से जोड़े गए हैं। दूसरे शहरों में सूर्योदय-सूर्यास्त और तिथि का समय उस शहर के हिसाब से बदलता है; पक्खी और पर्व की तारीख़ें भीलवाड़ा के पंचांग से ली गई हैं, इसलिए कभी-कभी स्थानीय पंचांग से एक दिन का अंतर संभव है।</p>
 
   </div>
+
+  <div class="tabpanel" id="p-tap" role="tabpanel" hidden></div>
+  <div class="tabpanel" id="p-sutra" role="tabpanel" hidden></div>
+  <div class="tabpanel" id="p-wish" role="tabpanel" hidden></div>
+  <div class="tabpanel" id="p-bday" role="tabpanel" hidden></div>
 
   <div class="tabpanel" id="p-fb" role="tabpanel" hidden>
   <section class="card rv" id="rvBox" style="display:none" aria-labelledby="rvTitle">
@@ -1891,8 +1898,8 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     for (i = 0; i < bs.length; i++) bs[i].addEventListener('scroll', function () { this.setAttribute('data-st', String(this.scrollTop)); }, { passive: true });
   })();
 
-  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb'];
-  var MORE = ['kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb'];
+  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'wish', 'bday'];
+  var MORE = ['kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'wish', 'bday'];
   function showTab(id) {
     TABIDS.forEach(function (t) {
       var p = $('p-' + t), b = $('t-' + t);
@@ -2135,6 +2142,10 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     'आज यह संकल्प लें कि किसी का दिल न दुखे।',
     'मिच्छामि दुक्कडं: जाने-अनजाने हुई भूल की क्षमा माँगें।'
   ];
+  window.PJ = {
+    PAKKHI: PAKKHI, PK_NAME: PK_NAME, MONTHS: MONTHS,
+    panchangDay: panchangDay, computeDay: computeDay, ymd: ymd
+  };
   var prText = '';
   function prClock(ms) { return timeHtml(ms).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
   function renderPrerna(D, sel, isToday, now) {
@@ -2148,6 +2159,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     }
     if (n === 2 || n === 5 || n === 8 || n === 11 || n === 14 || n === 15 || n === 30)
       rows.push(['🥬', 'आज ' + D.tithi.name + ' है', 'हरी सब्ज़ी (लीलोत्तरी) का त्याग करें']);
+    if (isToday && window.PJ_bdays) window.PJ_bdays(D).forEach(function (nm) { rows.push(['🎂', 'आज ' + nm + ' की जैन जन्म-तिथि है', 'शुभकामनाएँ और आशीर्वाद दें']); });
     var pk = null;
     PAKKHI.forEach(function (r) {
       var df = Math.round((Date.UTC(r[2], r[3] - 1, r[4]) - base) / 864e5);
@@ -2439,7 +2451,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
   });
 
   function safeRender() {
-    try { render(); }
+    try { render(); if (window.PJ_after) window.PJ_after(); }
     catch (e) { var t = document.getElementById('tithiName'); if (t) t.textContent = 'त्रुटि: ' + (e && e.message ? e.message : e); }
   }
   function setCoords(name, lat, lon) {
@@ -2535,6 +2547,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
 })();
 </script>
 <script src="share-card.js"></script>
+<script src="features.js"></script>
 <script>
 (function () {
   var b = document.getElementById('shareBtn');

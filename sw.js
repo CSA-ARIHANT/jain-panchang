@@ -1,6 +1,6 @@
 /* जैन पंचांग - ऑफ़लाइन चलने के लिए service worker */
-var CACHE = 'jain-panchang-v1';
-var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'share-card.js'];
+var CACHE = 'jain-panchang-v2';
+var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'share-card.js', 'features.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); });
