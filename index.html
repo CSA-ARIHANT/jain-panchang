@@ -404,6 +404,8 @@ img, svg, input, select, textarea { max-width: 100%; }
 .rows li.past { opacity: .72; }
 .badge { background: var(--accent); color: var(--accent-ink); }
 .cat { display: inline-block; margin-right: 6px; font-size: .72rem; font-weight: 600; padding: 0 8px; border-radius: 999px; background: rgba(124,92,214,.16); color: var(--accent-deep); vertical-align: 1px; }
+.evl { display: block; margin-top: 4px; }
+.evl:first-child { margin-top: 0; }
 .tg { display: block; margin-top: 2px; font-size: .8rem; font-weight: 600; color: var(--tag); }
 .rows li.now .tg { color: var(--tag); }
 .cal-grid .cd.today { background: var(--g-bg2); border-color: var(--gold); }
@@ -1661,7 +1663,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
   }
   var G = {};   /* जमा की हुई तारीख़-वार सूचियाँ */
   var FESTX = null;   /* गणना से निकले जैन त्यौहार (एक बार गणना, फिर जमा) */
-  function evHtml(e) { return '<span class="evl">' + (e.c ? '<span class="cat">' + e.c + '</span>' : '') + e.t + '</span>'; }
+  function evHtml(e) { return '<span class="evl" style="display:block;margin-top:4px">' + (e.c ? '<span class="cat">' + e.c + '</span>' : '') + e.t + '</span>'; }
   function evRow(it, c) {
     var diff = Math.round((Date.UTC(it.y, it.m - 1, it.d) - c.tUTC) / 864e5);
     return row({
@@ -2150,9 +2152,8 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     var rows = [], n = D.tn < 15 ? D.tn + 1 : (D.tn === 29 ? 30 : D.tn - 14), base = Date.UTC(sel.y, sel.m - 1, sel.d), i;
     function one(t) { var a = t.split(' · '); return a[0] + (a.length > 1 ? ' (+' + (a.length - 1) + ' और)' : ''); }
     var kal = kalFor(sel.y, sel.m, sel.d);
-    if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), 'दर्शन, पूजा और जाप का दिन']);
-    if ((M_KAL[key3(sel.y, sel.m, sel.d)] || []).length)
-      rows.push(['🧘', (isToday ? 'आज ' : '') + 'सामायिक, प्रतिक्रमण और जाप करें', 'कल्याणक के दिन सामायिक, प्रतिक्रमण और जाप की भावना भाएँ']);
+    var hasK = (M_KAL[key3(sel.y, sel.m, sel.d)] || []).length;
+    if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), hasK ? 'कल्याणक के दिन सामायिक, प्रतिक्रमण और जाप की भावना भाएँ' : 'दर्शन, पूजा और जाप का दिन']);
     if (isToday) {
       var nx = ymd(sel.y, sel.m, sel.d + 1), kn = kalFor(nx.y, nx.m, nx.d);
       if (kn) rows.push(['📅', 'कल ' + one(kn), (M_KAL[key3(nx.y, nx.m, nx.d)] || []).length ? 'पहले से तैयारी रखें; कल सामायिक, प्रतिक्रमण और जाप की भावना रखें' : 'पहले से तैयारी रखें']);
