@@ -155,77 +155,8 @@
   function lilyScene(c, T) {
     pad(c, 110, 1170, 120, T, .2); pad(c, 330, 1150, 100, T, -.1); pad(c, 290, 1275, 130, T, .1); pad(c, 70, 1290, 100, T, -.3);
     pad(c, 980, 1090, 90, T, .2); pad(c, 1010, 1260, 120, T, 0); pad(c, 860, 1300, 80, T, .4);
-    lotus(c, 150, 1130, 96); lotus(c, 245, 1262, 112);
+    lotus(c, 105, 1150, 84); lotus(c, 200, 1280, 96);
     bud(c, 1000, 1085, 46, .15); bud(c, 1040, 1240, 40, -.1);
-  }
-
-  /* ---------- जिन-प्रतिमा (सरल रेखाचित्र) ---------- */
-  function jin(c, T) {
-    c.save(); c.translate(46, 398); c.scale(.88, .88);
-    var cx = 190, i, a, g;
-    /* आभामंडल */
-    g = c.createRadialGradient(cx, 150, 20, cx, 150, 150);
-    g.addColorStop(0, '#FFF6CC'); g.addColorStop(.55, T.halo); g.addColorStop(1, '#E3A63A');
-    c.fillStyle = g; c.beginPath(); c.arc(cx, 150, 150, 0, 7); c.fill();
-    c.strokeStyle = goldV(c, 0, 300); c.lineWidth = 8; c.beginPath(); c.arc(cx, 150, 146, 0, 7); c.stroke();
-    c.strokeStyle = 'rgba(160,100,20,.55)'; c.lineWidth = 3; c.beginPath(); c.arc(cx, 150, 122, 0, 7); c.stroke();
-    c.lineWidth = 2; c.beginPath(); c.arc(cx, 150, 98, 0, 7); c.stroke();
-    c.lineWidth = 3;
-    for (i = 0; i < 36; i++) { a = i * Math.PI / 18; c.beginPath(); c.moveTo(cx + Math.cos(a) * 104, 150 + Math.sin(a) * 104); c.lineTo(cx + Math.cos(a) * 120, 150 + Math.sin(a) * 120); c.stroke(); }
-    c.fillStyle = 'rgba(160,100,20,.5)';
-    for (i = 0; i < 18; i++) { a = i * Math.PI / 9 + .1; c.beginPath(); c.arc(cx + Math.cos(a) * 134, 150 + Math.sin(a) * 134, 4, 0, 7); c.fill(); }
-    var skin = function (x0, y0, x1, y1) { var s = c.createLinearGradient(x0, y0, x1, y1); s.addColorStop(0, '#FFFDF6'); s.addColorStop(.6, '#F2E8D6'); s.addColorStop(1, '#D9C9AE'); return s; };
-    /* धड़ */
-    c.fillStyle = skin(60, 0, 320, 0);
-    c.beginPath(); c.moveTo(cx - 70, 226); c.bezierCurveTo(cx - 108, 250, cx - 100, 340, cx - 66, 430); c.lineTo(cx + 66, 430);
-    c.bezierCurveTo(cx + 100, 340, cx + 108, 250, cx + 70, 226); c.bezierCurveTo(cx + 40, 206, cx - 40, 206, cx - 70, 226); c.fill();
-    /* गर्दन व सिर */
-    c.fillRect(cx - 24, 190, 48, 44);
-    c.fillStyle = skin(cx - 50, 100, cx + 50, 200);
-    c.beginPath(); c.ellipse(cx, 150, 50, 62, 0, 0, 7); c.fill();
-    c.beginPath(); c.ellipse(cx - 56, 160, 11, 30, .05, 0, 7); c.ellipse(cx + 56, 160, 11, 30, -.05, 0, 7); c.fill();
-    c.fillStyle = '#CDB68F'; c.beginPath(); c.ellipse(cx, 96, 52, 30, 0, Math.PI, 0); c.fill();
-    c.beginPath(); c.ellipse(cx, 74, 24, 20, 0, 0, 7); c.fill();
-    c.fillStyle = '#A8905F';
-    for (i = 0; i < 4; i++) for (a = 0; a < 9; a++) { c.beginPath(); c.arc(cx - 40 + a * 10 + (i % 2) * 5, 100 - i * 8 + Math.abs(a - 4) * 2.2, 3.2, 0, 7); c.fill(); }
-    /* मुख: बंद, शांत आँखें */
-    c.strokeStyle = '#6F5A3C'; c.lineWidth = 3.5; c.lineCap = 'round';
-    c.beginPath(); c.arc(cx - 20, 150, 12, .15 * Math.PI, .85 * Math.PI); c.stroke();
-    c.beginPath(); c.arc(cx + 20, 150, 12, .15 * Math.PI, .85 * Math.PI); c.stroke();
-    c.beginPath(); c.moveTo(cx - 3, 160); c.quadraticCurveTo(cx, 176, cx + 3, 160); c.stroke();
-    c.strokeStyle = '#B66A5A'; c.beginPath(); c.arc(cx, 184, 14, .2 * Math.PI, .8 * Math.PI); c.stroke();
-    c.fillStyle = '#D9A24A'; c.beginPath(); c.arc(cx, 122, 4, 0, 7); c.fill();
-    /* श्रीवत्स */
-    c.fillStyle = goldV(c, 280, 310); c.beginPath(); c.moveTo(cx, 276); c.lineTo(cx + 14, 296); c.lineTo(cx, 316); c.lineTo(cx - 14, 296); c.closePath(); c.fill();
-    /* भुजाएँ */
-    c.lineCap = 'round'; c.lineJoin = 'round';
-    c.strokeStyle = skin(0, 0, 0, 0); c.strokeStyle = '#EFE3CC'; c.lineWidth = 38;
-    c.beginPath(); c.moveTo(cx - 92, 252); c.quadraticCurveTo(cx - 132, 350, cx - 70, 420); c.stroke();
-    c.beginPath(); c.moveTo(cx + 92, 252); c.quadraticCurveTo(cx + 132, 350, cx + 70, 420); c.stroke();
-    c.strokeStyle = 'rgba(160,130,90,.35)'; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(cx - 74, 262); c.quadraticCurveTo(cx - 112, 352, cx - 56, 410); c.stroke();
-    c.beginPath(); c.moveTo(cx + 74, 262); c.quadraticCurveTo(cx + 112, 352, cx + 56, 410); c.stroke();
-    /* पद्मासन */
-    c.fillStyle = skin(0, 380, 380, 470);
-    c.beginPath(); c.ellipse(cx, 438, 196, 58, 0, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(150,120,80,.4)'; c.lineWidth = 3; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(cx - 150, 450); c.quadraticCurveTo(cx - 40, 400, cx + 50, 452); c.stroke();
-    c.beginPath(); c.moveTo(cx + 150, 450); c.quadraticCurveTo(cx + 40, 400, cx - 50, 452); c.stroke();
-    /* ध्यान-मुद्रा: गोद में हथेलियाँ */
-    c.fillStyle = skin(cx - 80, 400, cx + 80, 440);
-    c.beginPath(); c.ellipse(cx, 420, 78, 28, 0, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(150,120,80,.45)'; c.lineWidth = 2.5;
-    c.beginPath(); c.ellipse(cx, 420, 78, 28, 0, 0, 7); c.stroke();
-    c.beginPath(); c.moveTo(cx - 40, 412); c.lineTo(cx + 40, 412); c.moveTo(cx - 46, 424); c.lineTo(cx + 46, 424); c.stroke();
-    /* कमल-आसन */
-    for (i = -4; i <= 4; i++) {
-      c.save(); c.translate(cx + i * 40, 508); c.rotate(i * .09);
-      var pgd = c.createLinearGradient(0, 0, 0, -70); pgd.addColorStop(0, '#FFE7EF'); pgd.addColorStop(1, '#F2A9C2');
-      petal(c, 70, 24, pgd, 'rgba(190,70,110,.4)'); c.restore();
-    }
-    c.fillStyle = goldH(c, 0, 380); rr(c, 0, 494, 380, 42, 20); c.fill();
-    c.strokeStyle = 'rgba(120,70,10,.5)'; c.lineWidth = 2; rr(c, 0, 494, 380, 42, 20); c.stroke();
-    c.restore();
   }
 
   /* ---------- जैन हस्त-चिह्न ---------- */
@@ -274,16 +205,16 @@
     o = o || {};
     var T = THEMES[o.theme] || THEMES[0], c = cv.getContext('2d');
     cv.width = W; cv.height = H;
-    background(c, T); foliage(c, T); water(c, T); jin(c, T); lilyScene(c, T);
+    background(c, T); foliage(c, T); water(c, T); lilyScene(c, T);
 
     /* सोने की दोहरी चौखट */
     c.lineWidth = 12; c.strokeStyle = goldH(c, 0, W); rr(c, 20, 20, W - 40, H - 40, 76); c.stroke();
     c.lineWidth = 3; c.strokeStyle = 'rgba(255,248,210,.85)'; rr(c, 36, 36, W - 72, H - 72, 62); c.stroke();
 
-    handEmblem(c, 715, 148, .86);
+    handEmblem(c, 540, 132, .86);
 
     /* शीर्षक-पट्टिका */
-    var px = 392, pw = 650, g = c.createLinearGradient(0, 215, 0, 395);
+    var px = 150, pw = 780, g = c.createLinearGradient(0, 215, 0, 395);
     g.addColorStop(0, T.plaque[1]); g.addColorStop(1, T.plaque[0]);
     c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
     c.fillStyle = g; rr(c, px, 215, pw, 175, 88); c.fill(); c.restore();
@@ -293,7 +224,7 @@
     ornament(c, px + pw / 2, 420, 150);
 
     /* काँच-सा पटल */
-    var gx = 375, gy = 455, gw = 668, gh = 560;
+    var gx = 90, gy = 455, gw = 900, gh = 560;
     g = c.createLinearGradient(0, gy, 0, gy + gh); g.addColorStop(0, 'rgba(255,255,255,.62)'); g.addColorStop(1, 'rgba(255,255,255,.28)');
     c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 30; c.shadowOffsetY = 10; c.fillStyle = g; rr(c, gx, gy, gw, gh, 76); c.fill(); c.restore();
     c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.85)'; rr(c, gx, gy, gw, gh, 76); c.stroke();
@@ -310,7 +241,7 @@
     lines.forEach(function (l) { c.fillText(l, tx, y); y += lh; });
 
     /* बैनर */
-    var bx0 = 386, bx1 = 1032, by = 842, bh = 100;
+    var bx0 = 104, bx1 = 976, by = 842, bh = 100;
     g = c.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, T.banner[1]); g.addColorStop(1, T.banner[0]);
     c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
     c.beginPath(); c.moveTo(bx0, by + bh / 2); c.lineTo(bx0 + 56, by); c.lineTo(bx1 - 56, by); c.lineTo(bx1, by + bh / 2); c.lineTo(bx1 - 56, by + bh); c.lineTo(bx0 + 56, by + bh); c.closePath();
@@ -325,7 +256,7 @@
     lotus(c, tx, 1004, 26);
 
     /* मिच्छामि दुक्कडं पट्टिका */
-    var fx = 408, fw = 620;
+    var fx = 180, fw = 720;
     g = c.createLinearGradient(0, 1050, 0, 1170); g.addColorStop(0, T.plaque[1]); g.addColorStop(1, T.plaque[0]);
     c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 20; c.shadowOffsetY = 8; c.fillStyle = g; rr(c, fx, 1052, fw, 118, 59); c.fill(); c.restore();
     c.lineWidth = 6; c.strokeStyle = goldH(c, fx, fx + fw); rr(c, fx, 1052, fw, 118, 59); c.stroke();
@@ -335,7 +266,7 @@
     /* नाम और ऐप का नाम */
     c.textAlign = 'center'; c.fillStyle = '#FFF6D8'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 10; c.shadowOffsetY = 3;
     var ny = 1250;
-    if (o.name) { fit(c, '— ' + o.name + ' —', '700', SANS, 56, fw, 30); c.fillText('— ' + o.name + ' —', fx + fw / 2, ny); ny += 56; }
+    if (o.name) { fit(c, '— ' + o.name + ' —', '700', SANS, 56, 480, 30); c.fillText('— ' + o.name + ' —', fx + fw / 2, ny); ny += 56; }
     else ny = 1262;
     c.font = '600 32px ' + SANS; c.fillStyle = 'rgba(255,246,216,.88)'; c.fillText('जैन पंचांग', fx + fw / 2, ny + (o.name ? 0 : 8));
     c.shadowColor = 'transparent';
