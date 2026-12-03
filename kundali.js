@@ -268,7 +268,7 @@
   var st = el('style');
   st.textContent = '.kd label{display:block;font-size:.85rem;color:var(--muted);margin:2px 0}.kd input[type=time],.kd input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;box-sizing:border-box}' +
     '.kd canvas{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px;border:1px solid var(--line)}.kd .err{color:#B3261E;font-weight:700;margin:6px 0}' +
-    '.kd-share{text-align:center}.kd-share img{width:min(220px,70%);height:auto;border-radius:12px;background:#fff}.kd-share a{display:block;margin:8px 0;word-break:break-all;color:var(--accent);font-weight:700}';
+    '.kd-map{height:300px;border-radius:12px;overflow:hidden;margin:6px 0;position:relative;z-index:0;background:#e8e4f4}.kd-res{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px}.kd-chosen{font-weight:700;color:var(--ink);margin:4px 0 10px}.kd-share{text-align:center}.kd-share img{width:min(220px,70%);height:auto;border-radius:12px;background:#fff}.kd-share a{display:block;margin:8px 0;word-break:break-all;color:var(--accent);font-weight:700}';
   document.head.appendChild(st);
 
   var card = el('section', 'card fx kd'); host.appendChild(card);
@@ -280,18 +280,95 @@
   var tm = field('जन्म समय (भारतीय समय)', input('time'));
   var city = field('जन्म स्थान', el('select'));
   P.CITIES.forEach(function (x, i) { var o = el('option', '', x[0]); o.value = i; city.appendChild(o); });
-  var oth = el('option', '', 'अन्य स्थान (भारत में)'); oth.value = 'x'; city.appendChild(oth);
+  var oth = el('option', '', '📍 अन्य स्थान: नक्शे से चुनें'); oth.value = 'x'; city.insertBefore(oth, city.firstChild); city.value = '0';
+
+  /* ---------- नक्शे से जन्म स्थान (OpenStreetMap; इंटरनेट चाहिए) ---------- */
+  var LF = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
+  var picked = null, map = null, dot = null, loading = null, seq = 0;
   var other = el('div'); other.hidden = true; card.appendChild(other);
-  var pl = field('स्थान का नाम', input('text'), other), la = field('अक्षांश (Latitude), जैसे 25.34', input('number'), other), lo = field('देशांतर (Longitude), जैसे 74.63', input('number'), other);
-  la.step = lo.step = 'any';
-  city.addEventListener('change', function () { other.hidden = city.value !== 'x'; });
+  other.appendChild(el('label', '', 'गाँव / शहर का नाम लिखकर खोजें, या नक्शे पर उस जगह को छुएँ'));
+  var bar = el('div', 'row'), q = input('text'), find = el('button', 'b', '🔍 खोजें'); find.type = 'button';
+  q.placeholder = 'जैसे: मांडल, भीलवाड़ा'; q.setAttribute('aria-label', 'स्थान खोजें'); bar.appendChild(q); bar.appendChild(find); other.appendChild(bar);
+  var results = el('div'); other.appendChild(results);
+  var box = el('div', 'kd-map'); box.setAttribute('data-noswipe', ''); other.appendChild(box);
+  var chosen = el('div', 'kd-chosen'); chosen.setAttribute('aria-live', 'polite'); other.appendChild(chosen);
+
+  function inIndia(lat, lon) { return lat >= 6 && lat <= 38 && lon >= 68 && lon <= 98; }
+  function showChosen() { chosen.textContent = picked ? '✅ चुना गया स्थान: ' + picked.name : 'अभी कोई स्थान नहीं चुना'; }
+  function mark(zoom) {
+    if (!map || !picked) return;
+    var at = [picked.lat, picked.lon];
+    if (dot) dot.setLatLng(at); else dot = window.L.circleMarker(at, { radius: 10, color: '#fff', weight: 3, fillColor: '#6A3FD0', fillOpacity: 1 }).addTo(map);
+    if (zoom) map.setView(at, 11);
+  }
+  function choose(name, lat, lon, zoom) {
+    stale();
+    if (!inIndia(lat, lon)) { err.textContent = 'भारत के अंदर का स्थान चुनें।'; return false; }
+    picked = { name: name, lat: lat, lon: lon }; showChosen(); mark(zoom); return true;
+  }
+  function osm(path) {
+    return fetch('https://nominatim.openstreetmap.org/' + path + '&format=json&accept-language=hi').then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
+  function shortName(full) { return String(full).split(',').slice(0, 3).join(',').trim(); }
+  function tapped(e) {
+    var lat = e.latlng.lat, lon = e.latlng.lng, mine = ++seq;
+    if (!choose('नक्शे पर चुना स्थान', lat, lon)) return;
+    var p = picked;
+    osm('reverse?lat=' + lat.toFixed(5) + '&lon=' + lon.toFixed(5) + '&zoom=12').then(function (d) {
+      if (mine === seq && picked === p && d && d.display_name) { p.name = shortName(d.display_name); showChosen(); }
+    }).catch(function () {});
+  }
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (loading) return loading;
+    function add(tag, attrs) {
+      return new Promise(function (ok, no) {
+        var n = el(tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); n.setAttribute('crossorigin', 'anonymous');
+        n.onload = ok; n.onerror = function () { n.remove(); no(); }; document.head.appendChild(n);
+      });
+    }
+    loading = Promise.all([add('link', { rel: 'stylesheet', href: LF + '.css', integrity: 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H' }), add('script', { src: LF + '.js', integrity: 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH' })])
+      .catch(function (e) { loading = null; throw e; });
+    return loading;
+  }
+  function openMap() {
+    showChosen();
+    loadLeaflet().then(function () {
+      if (!map) {
+        map = window.L.map(box).setView(picked ? [picked.lat, picked.lon] : [23.5, 78.5], picked ? 11 : 4);
+        window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors', referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(map);
+        map.on('click', tapped);
+      }
+      map.invalidateSize(); mark(false);
+    }).catch(function () { err.textContent = 'नक्शा नहीं खुला। इंटरनेट जाँचें, या सूची से पास का शहर चुनें।'; });
+  }
+  function search() {
+    var text = q.value.trim(); stale(); results.textContent = '';
+    if (!text) return;
+    find.disabled = true;
+    osm('search?countrycodes=in&limit=5&q=' + encodeURIComponent(text)).then(function (list) {
+      if (!list.length) { results.textContent = 'यह स्थान नहीं मिला। पास के बड़े शहर का नाम लिखें या नक्शे पर छुएँ।'; return; }
+      list.forEach(function (r) {
+        var b = el('button', 'kd-res', r.display_name); b.type = 'button';
+        b.addEventListener('click', function () { seq++; if (choose(shortName(r.display_name), +r.lat, +r.lon, true)) results.textContent = ''; });
+        results.appendChild(b);
+      });
+    }).catch(function () { err.textContent = 'खोज नहीं हो पाई। इंटरनेट जाँचें, या सूची से पास का शहर चुनें।'; })
+      .then(function () { find.disabled = false; });
+  }
+  find.addEventListener('click', search);
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
+  function syncPlace() { other.hidden = city.value !== 'x'; if (!other.hidden) openMap(); }
+  city.addEventListener('change', syncPlace);
+  /* पेज छिपा रहते नक्शे का आकार नहीं बनता, इसलिए पेज खुलने पर दोबारा नापें */
+  if (window.ResizeObserver) new ResizeObserver(function () { if (map) map.invalidateSize(); }).observe(box);
   var go = el('button', 'b pri', 'कुंडली बनाएँ'); go.type = 'button'; card.appendChild(go);
   var err = el('div', 'err'); err.setAttribute('role', 'alert'); card.appendChild(err);
   var out = el('div'); card.appendChild(out);
 
   try {
     var last = JSON.parse(localStorage.getItem('pjKundali') || 'null');
-    if (last) { nm.value = last.name; dt.value = last.date; tm.value = last.time; city.value = last.city; pl.value = last.pl; la.value = last.la; lo.value = last.lo; other.hidden = city.value !== 'x'; }
+    if (last) { nm.value = last.name; dt.value = last.date; tm.value = last.time; city.value = last.city; var la = parseFloat(last.la), lo = parseFloat(last.lo); if (inIndia(la, lo)) picked = { name: last.pl || 'चुना गया स्थान', lat: la, lon: lo }; syncPlace(); }
   } catch (e) {}
   function stale() { while (out.firstChild) out.removeChild(out.firstChild); err.textContent = ''; }
   card.addEventListener('input', stale); card.addEventListener('change', stale);
@@ -301,10 +378,10 @@
     var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dt.value), t = /^(\d{2}):(\d{2})/.exec(tm.value);
     if (!dm || +dm[1] < 1900 || +dm[1] > 2050) { err.textContent = 'सही जन्म दिनांक चुनें (1900 से 2050)।'; return; }
     if (!t) { err.textContent = 'जन्म समय भरें। लग्न के लिए समय ज़रूरी है।'; return; }
-    var c = city.value === 'x' ? [pl.value.trim() || 'अन्य स्थान', parseFloat(la.value), parseFloat(lo.value)] : P.CITIES[+city.value];
-    if (!(c[1] >= 6 && c[1] <= 38 && c[2] >= 68 && c[2] <= 98)) { err.textContent = 'भारत के अंदर का अक्षांश (6–38) और देशांतर (68–98) भरें।'; return; }
+    if (city.value === 'x' && !picked) { err.textContent = 'नक्शे पर जन्म स्थान चुनें।'; return; }
+    var c = city.value === 'x' ? [picked.name, picked.lat, picked.lon] : P.CITIES[+city.value];
     var inp = { name: nm.value.trim() || '—', y: +dm[1], m: +dm[2], d: +dm[3], h: +t[1], mi: +t[2], place: c[0], lat: c[1], lon: c[2] };
-    try { localStorage.setItem('pjKundali', JSON.stringify({ name: nm.value, date: dt.value, time: tm.value, city: city.value, pl: pl.value, la: la.value, lo: lo.value })); } catch (e) {}
+    try { localStorage.setItem('pjKundali', JSON.stringify({ name: nm.value, date: dt.value, time: tm.value, city: city.value, pl: picked ? picked.name : '', la: picked ? picked.lat : '', lo: picked ? picked.lon : '' })); } catch (e) {}
     go.disabled = true;
     fontsReady().then(function () {
       var K = compute(inp), pages = render(K);

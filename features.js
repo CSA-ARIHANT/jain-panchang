@@ -247,7 +247,7 @@
 
   /* ---------- अपडेट पॉपअप ---------- */
   /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
-  var APP_VERSION = '2.7';
+  var APP_VERSION = '2.8';
   var updShown = false;
   function showUpdate(worker) {
     if (updShown) return; updShown = true;
