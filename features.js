@@ -179,12 +179,12 @@
 
   /* ---------- 7. क्षमापना / शुभकामना कार्ड ---------- */
   var WISH = [
-    ['मिच्छामि दुक्कडं', 'जाने-अनजाने में हुई भूल के लिए\nहृदय से क्षमा याचना'],
-    ['क्षमावाणी', 'खामेमि सव्वे जीवे, सव्वे जीवा खमंतु मे।\nमित्ती मे सव्वभूएसु, वेरं मज्झं न केणइ॥'],
-    ['जय जिनेन्द्र', 'आपका दिन मंगलमय हो,\nप्रभु का आशीर्वाद सदा बना रहे।'],
-    ['पर्व की शुभकामनाएँ', 'पर्व की हार्दिक शुभकामनाएँ।\nतप, त्याग और भक्ति से जीवन उज्ज्वल हो।']
+    ['क्षमापना', 'मेरे द्वारा मन, वचन या काय से किसी भी जीव के प्रति जाने-अनजाने में हुई किसी भी प्रकार की त्रुटि, अपराध या अप्रिय व्यवहार के लिए मैं आप सभी से', 'सहृदय क्षमा प्रार्थी हूँ।', 'मिच्छामि दुक्कडं।'],
+    ['क्षमावाणी', 'खामेमि सव्वे जीवे, सव्वे जीवा खमंतु मे।\nमित्ती मे सव्वभूएसु, वेरं मज्झं न केणइ॥', 'सब जीवों से मैत्री भाव', 'मिच्छामि दुक्कडं।'],
+    ['जय जिनेन्द्र', 'आपका दिन मंगलमय हो,\nप्रभु का आशीर्वाद सदा आप पर बना रहे।', 'जय जिनेन्द्र', 'शुभ दिन, शुभ भावना'],
+    ['पर्व की शुभकामनाएँ', 'पर्व की हार्दिक शुभकामनाएँ।\nतप, त्याग और भक्ति से आपका जीवन उज्ज्वल हो।', 'आपको एवं परिवार को शुभकामनाएँ', 'जय जिनशासन']
   ];
-  var THEMES = [['लैवेंडर', '#EDE7FF', '#B79CFF', '#4B2AA8'], ['केसरिया', '#FFF1D6', '#FFB45A', '#8A3B00'], ['हरा', '#E4F7E8', '#6FCB8A', '#14502A']];
+  var THEMES = (window.PJ_WISH_THEMES || ['कमल हरा', 'केसरिया', 'लैवेंडर']).map(function (n) { return [n]; });
   var wish = { g: 0, th: 0, name: '', msg: WISH[0][1], blob: null };
   function wrapText(ctx, text, maxW) {
     var out = [];
@@ -199,28 +199,8 @@
     return out;
   }
   function drawWish(cv) {
-    var W = 1080, H = 1350, ctx = cv.getContext('2d'), th = THEMES[wish.th], g = ctx.createLinearGradient(0, 0, W, H);
-    cv.width = W; cv.height = H;
-    g.addColorStop(0, th[1]); g.addColorStop(1, th[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(900, 200, 320, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.arc(120, 1180, 380, 0, 7); ctx.fill();
-    var x = 70, y = 90, w = W - 140, h = H - 180, r = 56;
-    ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill();
-    ctx.textAlign = 'center'; ctx.fillStyle = th[3];
-    ctx.font = '120px serif'; ctx.fillText('🪷', W / 2, 290);
-    ctx.font = '700 104px "Tiro Devanagari Hindi","Noto Serif Devanagari",serif';
-    var title = WISH[wish.g][0], tl = wrapText(ctx, title, w - 120), yy = 470;
-    tl.forEach(function (l) { ctx.fillText(l, W / 2, yy); yy += 125; });
-    ctx.font = '500 52px "Mukta","Noto Sans Devanagari",sans-serif'; ctx.fillStyle = '#2B1B52';
-    yy += 40;
-    wrapText(ctx, wish.msg || '', w - 140).forEach(function (l) { ctx.fillText(l, W / 2, yy); yy += 78; });
-    if (wish.name) {
-      ctx.font = '700 60px "Mukta","Noto Sans Devanagari",sans-serif'; ctx.fillStyle = th[3];
-      ctx.fillText('— ' + wish.name, W / 2, Math.max(yy + 90, 1030));
-    }
-    ctx.font = '500 38px "Mukta","Noto Sans Devanagari",sans-serif'; ctx.fillStyle = 'rgba(43,27,82,.6)';
-    ctx.fillText('🙏 जैन पंचांग', W / 2, H - 140);
+    var w = WISH[wish.g];
+    window.PJ_drawWish(cv, { title: w[0], body: wish.msg, banner: w[2], foot: w[3], name: wish.name, theme: wish.th });
   }
   function buildWish() {
     var box = $('p-wish'); clear(box);
@@ -228,14 +208,14 @@
     c.appendChild(el('h2', '', t('💌 क्षमापना कार्ड')));
     var sg = el('select'); WISH.forEach(function (x, i) { var o = el('option', '', x[0]); o.value = i; sg.appendChild(o); }); sg.value = wish.g; c.appendChild(sg);
     var nm = el('input'); nm.type = 'text'; nm.maxLength = 40; nm.placeholder = t('आपका नाम'); nm.value = wish.name; c.appendChild(nm);
-    var ta = el('textarea'); ta.rows = 3; ta.maxLength = 160; ta.value = wish.msg; c.appendChild(ta);
+    var ta = el('textarea'); ta.rows = 4; ta.maxLength = 200; ta.value = wish.msg; c.appendChild(ta);
     var chips = el('div', 'chips'); c.appendChild(chips);
     var cv = el('canvas'); c.appendChild(cv);
     var timer = null;
     function redraw() {
       var go = function () { drawWish(cv); };
       if (document.fonts && document.fonts.load) {
-        Promise.all([document.fonts.load('700 100px "Tiro Devanagari Hindi"'), document.fonts.load('500 50px "Mukta"')]).then(go, go);
+        Promise.all([document.fonts.load('400 100px "Tiro Devanagari Hindi"'), document.fonts.load('700 50px "Mukta"'), document.fonts.load('600 32px "Mukta"')]).then(go, go);
       } else go();
     }
     function paintThemes() {

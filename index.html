@@ -2151,9 +2151,11 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     function one(t) { var a = t.split(' · '); return a[0] + (a.length > 1 ? ' (+' + (a.length - 1) + ' और)' : ''); }
     var kal = kalFor(sel.y, sel.m, sel.d);
     if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), 'दर्शन, पूजा और जाप का दिन']);
+    if ((M_KAL[key3(sel.y, sel.m, sel.d)] || []).length)
+      rows.push(['🧘', (isToday ? 'आज ' : '') + 'सामायिक करने की भावना रखें', 'कल्याणक के दिन कम से कम एक सामायिक (48 मिनट) का भाव भाएँ']);
     if (isToday) {
       var nx = ymd(sel.y, sel.m, sel.d + 1), kn = kalFor(nx.y, nx.m, nx.d);
-      if (kn) rows.push(['📅', 'कल ' + one(kn), 'पहले से तैयारी रखें']);
+      if (kn) rows.push(['📅', 'कल ' + one(kn), (M_KAL[key3(nx.y, nx.m, nx.d)] || []).length ? 'पहले से तैयारी रखें, कल सामायिक करने की भावना रखें' : 'पहले से तैयारी रखें']);
     }
     if (n === 2 || n === 5 || n === 8 || n === 11 || n === 14 || n === 15 || n === 30)
       rows.push(['🥬', 'आज ' + D.tithi.name + ' है', 'हरी सब्ज़ी (लीलोत्तरी) का त्याग करें']);
@@ -2161,9 +2163,9 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     var pk = null;
     PAKKHI.forEach(function (r) {
       var df = Math.round((Date.UTC(r[2], r[3] - 1, r[4]) - base) / 864e5);
-      if (df >= 0 && df <= 7 && (!pk || df < pk.df)) pk = { df: df, r: r };
+      if (df >= 0 && df <= 2 && (!pk || df < pk.df)) pk = { df: df, r: r };   /* प्रेरणा में पक्खी की याद सिर्फ़ 2 दिन पहले से */
     });
-    if (pk) rows.push(['🪷', pk.df === 0 ? 'आज पक्खी है' : pk.df === 1 ? 'कल पक्खी है' : 'पक्खी में ' + pk.df + ' दिन बाकी',
+    if (pk) rows.push(['🪷', pk.df === 0 ? 'आज पक्खी है' : pk.df === 1 ? 'कल पक्खी है' : 'परसों पक्खी है',
       (pk.r[0] + ' ' + (pk.r[6] || PK_NAME[pk.r[1]])) + ' · पक्खी प्रतिक्रमण की तैयारी रखें']);
     var nkr = D.rise + 48 * 60000;
     if (!isToday) {
@@ -2545,6 +2547,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
 })();
 </script>
 <script src="share-card.js"></script>
+<script src="wish-card.js"></script>
 <script src="features.js"></script>
 <script>
 (function () {
