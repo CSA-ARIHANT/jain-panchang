@@ -2150,6 +2150,25 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     describeTithi: describeTithi, lunations: lunations, lunInfo: lunInfo,
     sunriseAt: function (y, m, d, lat, lon) { var a = LAT, o = LON; LAT = lat; LON = lon; var r = sunriseSet(y, m, d); LAT = a; LON = o; return r; }
   };
+  /* पूरे विवरण वाले शेयर (share-full.js) के लिए: अगली पक्खी, आगामी कल्याणक/पर्व और प्रेरणा */
+  window.PJ.shareExtra = function (y, m, d) {
+    var base = Date.UTC(y, m - 1, d), up = [], i, pk = null;
+    for (i = 1; i <= 400 && up.length < 3; i++) {
+      var x = ymd(y, m, d + i), t = kalFor(x.y, x.m, x.d);
+      if (t) up.push(x.d + ' ' + MONTHS[x.m - 1] + ': ' + t.split(' · ')[0]);
+    }
+    PAKKHI.forEach(function (r) {
+      var df = Math.round((Date.UTC(r[2], r[3] - 1, r[4]) - base) / 864e5);
+      if (df >= 0 && (!pk || df < pk.df)) pk = { df: df, r: r };
+    });
+    var D = computeDay(y, m, d), n = D.tn < 15 ? D.tn + 1 : (D.tn === 29 ? 30 : D.tn - 14), pr = [];
+    if ([2, 5, 8, 11, 14, 15, 30].indexOf(n) >= 0) pr.push('हरी सब्ज़ी (लीलोत्तरी) का त्याग करें');
+    pr.push(PR_SUV[Math.floor(base / 864e5) % PR_SUV.length]);
+    return {
+      upcoming: up, prerna: pr,
+      pakkhi: pk ? pk.r[4] + ' ' + MONTHS[pk.r[3] - 1] + (pk.df === 0 ? ' (इसी दिन)' : ' (' + pk.df + ' दिन बाद)') : ''
+    };
+  };
   var prText = '';
   function prClock(ms) { return timeHtml(ms).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
   function renderPrerna(D, sel, isToday, now) {
@@ -2313,6 +2332,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
         var sk = key3(sel.y, sel.m, sel.d);
         return {
           wd: D.wd,
+          ymd: { y: sel.y, m: sel.m, d: sel.d },
           city: LOCNAME.split(',')[0],
           date: VARA[D.wd] + ', ' + sel.d + ' ' + MONTHS[sel.m - 1] + ' ' + sel.y,
           tithi: D.tithi.paksha + ' ' + D.tithi.name,
@@ -2554,6 +2574,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
 <script src="wish-card.js"></script>
 <script src="features.js"></script>
 <script src="kundali.js"></script>
+<script src="share-full.js"></script>
 <script>
 (function () {
   var b = document.getElementById('shareBtn');

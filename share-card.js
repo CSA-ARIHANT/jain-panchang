@@ -363,6 +363,13 @@
     }).catch(function () { alert('इमेज नहीं बन पाई। कृपया दोबारा कोशिश करें।'); });
   }
 
+  window.PJ_shareImage = function (blob, text) {
+    var file = new File([blob], 'jain-panchang.png', { type: 'image/png' });
+    if (isMobile() && navigator.canShare && navigator.canShare({ files: [file] }))
+      return navigator.share({ files: [file], text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') preview(blob, text); });
+    preview(blob, text);
+  };
+
   function preview(blob, text) {
     var old = document.getElementById('pcShareBox');
     if (old) old.parentNode.removeChild(old);
