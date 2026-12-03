@@ -690,7 +690,6 @@ img, svg, input, select, textarea { max-width: 100%; }
       <div class="brand-txt">
         <div class="brand">जैन पंचांग</div>
         <div class="tagline">आचार-विचार, त्याग और साधना का कालदर्शक</div>
-        <div class="org">श्री अरिहंत विकास समिति</div>
       </div>
     </div>
     <svg class="temple" viewBox="0 0 120 90" aria-hidden="true"><use href="#temple"></use></svg>
@@ -1152,7 +1151,7 @@ img, svg, input, select, textarea { max-width: 100%; }
   <section class="card fb" aria-labelledby="fbTitle">
     <h2 id="fbTitle">सुधार / फीडबैक</h2>
     <p class="sub">तिथि, समय या त्यौहार की जानकारी में कोई गलती दिखे तो कृपया बताएँ।</p>
-    <p class="who"><b>सुरेन्द्र कुमार चोरड़िया</b><br>श्री अरिहंत विकास समिति, चन्द्रशेखर आज़ाद नगर, भीलवाड़ा</p>
+    <p class="who"><b>सुरेन्द्र कुमार चोरड़िया</b><br>चन्द्रशेखर आज़ाद नगर, भीलवाड़ा</p>
     <div class="fb-form">
       <input id="fbName" type="text" placeholder="आपका नाम (वैकल्पिक)" autocomplete="name">
       <textarea id="fbMsg" placeholder="सुझाव या सुधार यहाँ लिखें (तारीख़ के साथ)"></textarea>
@@ -2144,7 +2143,12 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
   ];
   window.PJ = {
     PAKKHI: PAKKHI, PK_NAME: PK_NAME, MONTHS: MONTHS,
-    panchangDay: panchangDay, computeDay: computeDay, ymd: ymd
+    panchangDay: panchangDay, computeDay: computeDay, ymd: ymd,
+    /* जन्म कुंडली (kundali.js) के लिए */
+    CITIES: CITIES, RASHI: RASHI, NAK: NAK, YOGA: YOGA, VARA: VARA,
+    jdFromMs: jdFromMs, sunLon: sunLon, moonLon: moonLon, ayanamsa: ayanamsa, tithiName: tithiName, karanaName: karanaName,
+    describeTithi: describeTithi, lunations: lunations, lunInfo: lunInfo,
+    sunriseAt: function (y, m, d, lat, lon) { var a = LAT, o = LON; LAT = lat; LON = lon; var r = sunriseSet(y, m, d); LAT = a; LON = o; return r; }
   };
   var prText = '';
   function prClock(ms) { return timeHtml(ms).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
@@ -2550,6 +2554,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
 <script src="share-card.js"></script>
 <script src="wish-card.js"></script>
 <script src="features.js"></script>
+<script src="kundali.js"></script>
 <script>
 (function () {
   var b = document.getElementById('shareBtn');

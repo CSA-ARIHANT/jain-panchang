@@ -1,7 +1,7 @@
 /* जैन पंचांग - ऑफ़लाइन चलने और अपडेट पॉपअप के लिए service worker
    हर नए संस्करण पर नीचे CACHE का नाम बदलें (v3 → v4 ...), तभी पुराने ऐप में अपडेट पॉपअप आएगा। */
-var CACHE = 'jain-panchang-v7';
-var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'share-card.js', 'wish-card.js', 'features.js'];
+var CACHE = 'jain-panchang-v9';
+var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'share-card.js', 'wish-card.js', 'features.js', 'kundali.js', 'jain-panchang-qr.png'];
 self.addEventListener('install', function (e) {
   /* skipWaiting यहाँ नहीं: नया संस्करण तब चालू होता है जब यूज़र "अभी अपडेट करें" दबाए */
   e.waitUntil(caches.open(CACHE).then(function (c) {
