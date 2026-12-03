@@ -374,6 +374,25 @@
   })();
 
   /* ---------- सब जोड़ना ---------- */
+  /* ---------- दिन बदलने के लिए बाएँ / दाएँ स्वाइप (होम, पच्चक्खाण, चौघड़िया, मुहूर्त) ---------- */
+  (function () {
+    var HOSTS = '#p-home,#p-pach,#p-ch,#p-muh', sx = 0, sy = 0, st = 0, ok = false;
+    document.addEventListener('touchstart', function (e) {
+      var tg = e.target, t = e.touches && e.touches[0];
+      ok = false;
+      if (!t || e.touches.length !== 1 || !tg || !tg.closest) return;
+      if (!tg.closest(HOSTS) || tg.closest('input,select,textarea,.mgrid,[data-noswipe]')) return;
+      ok = true; sx = t.clientX; sy = t.clientY; st = Date.now();
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!ok) return; ok = false;
+      var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      var b = document.getElementById(dx < 0 ? 'nextBtn' : 'prevBtn');   /* बाएँ खींचें: अगला दिन */
+      if (b) b.click();
+    }, { passive: true });
+  })();
   window.PJ_showTab = function (id) { var b = $('t-' + id); if (b) b.click(); };
   function buildAll() { buildTap(); buildSutra(); buildWish(); buildBday(); }
   buildAll();
