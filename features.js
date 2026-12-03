@@ -1,5 +1,5 @@
 /* जैन पंचांग: अतिरिक्त सुविधाएँ
-   जाप माला, तप डायरी, सूत्र, क्षमापना कार्ड, जैन जन्म-तिथि, कैलेंडर में जोड़ें, ऐप इंस्टॉल और भाषा।
+   जाप माला, तप डायरी, सूत्र, क्षमापना कार्ड, ऐप इंस्टॉल और भाषा।
    index.html के window.PJ से पंचांग का डेटा लेती है। */
 (function () {
   'use strict';
@@ -245,87 +245,9 @@
     paintThemes(); redraw();
   }
 
-  /* ---------- 8. जैन जन्म-तिथि ---------- */
-  var bdays = lsGet('pjBday', []);
-  function monthOf(J) { return String(J.jain.purn).split(' ')[0]; }
-  function nextTithi(month, tn, from) {
-    /* तिथि के हिसाब से छलांग लगाकर खोजता है (तेज़ रहने के लिए); तिथि क्षय हो तो पिछले दिन को बताता है */
-    var i = 0, prevTn = null, prevMonth = null, prevI = -1, dd, J, step, delta;
-    while (i < 420) {
-      dd = P.ymd(from.y, from.m, from.d + i); J = P.computeDay(dd.y, dd.m, dd.d);
-      if (!J.jain.adhik && J.tn === tn && monthOf(J) === month) return { y: dd.y, m: dd.m, d: dd.d, n: i, kshaya: false };
-      if (prevTn !== null && prevI === i - 1 && prevTn === (tn + 29) % 30 && J.tn === (tn + 1) % 30 && prevMonth === month) {
-        var pd = P.ymd(from.y, from.m, from.d + i - 1);
-        return { y: pd.y, m: pd.m, d: pd.d, n: i - 1, kshaya: true };
-      }
-      delta = (tn - J.tn + 30) % 30;
-      step = delta === 0 ? 25 : Math.max(1, delta - 1);
-      prevTn = J.tn; prevMonth = J.jain.adhik ? null : monthOf(J); prevI = i;
-      i += step;
-    }
-    return null;
-  }
-  window.PJ_bdays = function (D) {
-    return bdays.filter(function (b) { return b.tn === D.tn && b.month === monthOf(D) && !D.jain.adhik; }).map(function (b) { return b.name; });
-  };
-  function buildBday() {
-    var box = $('p-bday'); clear(box);
-    var c = el('section', 'card fx'); box.appendChild(c);
-    c.appendChild(el('h2', '', t('🎂 जैन जन्म-तिथि')));
-    var nm = el('input'); nm.type = 'text'; nm.maxLength = 30; nm.placeholder = t('नाम'); c.appendChild(nm);
-    var dt = el('input'); dt.type = 'date'; c.appendChild(dt);
-    var sv = el('button', 'b pri', t('सहेजें')); sv.type = 'button'; c.appendChild(sv);
-    var list = el('div'); c.appendChild(list);
-    var tp = todayParts();
-    sv.addEventListener('click', function () {
-      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dt.value);
-      if (!m) return;
-      var J = P.computeDay(+m[1], +m[2], +m[3]);
-      bdays.push({ name: nm.value.trim() || 'मेरी', date: dt.value, purn: J.jain.purn, month: monthOf(J), tn: J.tn }); lsSet('pjBday', bdays);
-      nm.value = ''; dt.value = ''; paint();
-    });
-    function paint() {
-      clear(list);
-      bdays.forEach(function (b, i) {
-        var it = el('div', 'bd-item'), nx = (b.month && b.tn != null) ? nextTithi(b.month, b.tn, tp) : null;
-        var h = el('b', '', b.name); it.appendChild(h);
-        it.appendChild(el('div', 'muted', b.date.split('-').reverse().join('-') + ' · ' + b.purn));
-        var line = el('div', '', nx ? ('अगली तिथि: ' + nx.d + ' ' + P.MONTHS[nx.m - 1] + ' ' + nx.y + (nx.n === 0 ? ' (आज!)' : ' (' + nx.n + ' दिन बाद)') + (nx.kshaya ? ' · तिथि क्षय: यह तिथि इसी दिन के बीच में आती है' : '')) : 'अगली तिथि अभी ऐप की पंचांग-सीमा (मार्च 2028 तक) में नहीं मिली');
-        it.appendChild(line);
-        var r = el('div', 'row'); r.style.marginTop = '6px';
-        if (nx) {
-          var ic = el('button', 'b', t('📆 कैलेंडर में जोड़ें')); ic.type = 'button';
-          ic.addEventListener('click', function () { downloadICS([{ y: nx.y, m: nx.m, d: nx.d, title: '🎂 ' + b.name + ' की जैन जन्म-तिथि', desc: b.purn }], 'janm-tithi.ics'); });
-          r.appendChild(ic);
-        }
-        var rm = el('button', 'b', t('हटाएँ')); rm.type = 'button';
-        rm.addEventListener('click', function () { bdays.splice(i, 1); lsSet('pjBday', bdays); paint(); });
-        r.appendChild(rm); it.appendChild(r); list.appendChild(it);
-      });
-      applyLang();
-    }
-    paint();
-  }
-
-  /* ---------- कैलेंडर फ़ाइल (जन्म-तिथि के लिए) ---------- */
-  function esc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
-  function downloadICS(evs, name) {
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jain Panchang//HI', 'CALSCALE:GREGORIAN'], stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-    evs.forEach(function (e, i) {
-      var s = '' + e.y + pad(e.m) + pad(e.d), nx = P.ymd(e.y, e.m, e.d + 1), en = '' + nx.y + pad(nx.m) + pad(nx.d);
-      L.push('BEGIN:VEVENT', 'UID:pj-' + s + '-' + i + '@jain-panchang', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + s, 'DTEND;VALUE=DATE:' + en,
-        'SUMMARY:' + esc(e.title), 'DESCRIPTION:' + esc(e.desc || ''),
-        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(e.title), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
-    });
-    L.push('END:VCALENDAR');
-    var b = new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), a = el('a');
-    a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
-  }
-
   /* ---------- अपडेट पॉपअप ---------- */
   /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
-  var APP_VERSION = '2.5';
+  var APP_VERSION = '2.7';
   var updShown = false;
   function showUpdate(worker) {
     if (updShown) return; updShown = true;
@@ -394,6 +316,6 @@
     }, { passive: true });
   })();
   window.PJ_showTab = function (id) { var b = $('t-' + id); if (b) b.click(); };
-  function buildAll() { buildTap(); buildSutra(); buildWish(); buildBday(); }
+  function buildAll() { buildTap(); buildSutra(); buildWish(); }
   buildAll();
 })();
