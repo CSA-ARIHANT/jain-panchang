@@ -1,5 +1,5 @@
 /* जैन पंचांग: अतिरिक्त सुविधाएँ
-   जाप माला, तप डायरी, सूत्र, क्षमापना कार्ड, ऐप इंस्टॉल और भाषा।
+   जाप माला, तप डायरी, सूत्र, ऐप इंस्टॉल और भाषा।
    index.html के window.PJ से पंचांग का डेटा लेती है। */
 (function () {
   'use strict';
@@ -57,8 +57,6 @@
     '.sutra details{border-top:1px solid var(--line);padding:6px 0}.sutra summary{font-weight:700;padding:8px 0;color:var(--ink)}' +
     '.sutra .tx{white-space:pre-line;line-height:1.9;font-family:var(--f-display);color:var(--ink)}' +
     '.sutra .ar{white-space:pre-line;color:var(--muted);margin-top:8px;font-size:.92rem}' +
-    /* कार्ड */
-    '.wish canvas{width:100%;height:auto;border-radius:16px;margin-top:8px;background:#eee}' +
     /* जन्म तिथि */
     '.bd-item{border-top:1px solid var(--line);padding:10px 0}.bd-item b{color:var(--ink)}' +
     '.upd-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(30,18,64,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
@@ -177,81 +175,9 @@
     sz();
   }
 
-  /* ---------- 7. क्षमापना / शुभकामना कार्ड ---------- */
-  var WISH = [
-    ['क्षमापना', 'मेरे द्वारा मन, वचन या काय से किसी भी जीव के प्रति जाने-अनजाने में हुई किसी भी प्रकार की त्रुटि, अपराध या अप्रिय व्यवहार के लिए मैं आप सभी से', 'सहृदय क्षमा प्रार्थी हूँ।', 'मिच्छामि दुक्कडं।'],
-    ['क्षमावाणी', 'खामेमि सव्वे जीवे, सव्वे जीवा खमंतु मे।\nमित्ती मे सव्वभूएसु, वेरं मज्झं न केणइ॥', 'सब जीवों से मैत्री भाव', 'मिच्छामि दुक्कडं।'],
-    ['जय जिनेन्द्र', 'आपका दिन मंगलमय हो,\nप्रभु का आशीर्वाद सदा आप पर बना रहे।', 'जय जिनेन्द्र', 'शुभ दिन, शुभ भावना'],
-    ['पर्व की शुभकामनाएँ', 'पर्व की हार्दिक शुभकामनाएँ।\nतप, त्याग और भक्ति से आपका जीवन उज्ज्वल हो।', 'आपको एवं परिवार को शुभकामनाएँ', 'जय जिनशासन']
-  ];
-  var THEMES = (window.PJ_WISH_THEMES || ['कमल हरा', 'केसरिया', 'लैवेंडर']).map(function (n) { return [n]; });
-  var wish = { g: 0, th: 0, name: '', msg: WISH[0][1], blob: null };
-  function wrapText(ctx, text, maxW) {
-    var out = [];
-    text.split('\n').forEach(function (line) {
-      var words = line.split(' '), cur = '';
-      words.forEach(function (w) {
-        var tr = cur ? cur + ' ' + w : w;
-        if (ctx.measureText(tr).width > maxW && cur) { out.push(cur); cur = w; } else cur = tr;
-      });
-      out.push(cur);
-    });
-    return out;
-  }
-  function drawWish(cv) {
-    var w = WISH[wish.g];
-    var base = document.createElement('canvas');
-    window.PJ_drawWish(base, { title: w[0], body: wish.msg, banner: w[2], foot: w[3], name: wish.name, theme: wish.th });
-    var out = window.PJ_stamp ? window.PJ_stamp(base) : base;
-    cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0);
-  }
-  function buildWish() {
-    var box = $('p-wish'); clear(box);
-    var c = el('section', 'card fx wish'); box.appendChild(c);
-    c.appendChild(el('h2', '', t('💌 क्षमापना कार्ड')));
-    var sg = el('select'); WISH.forEach(function (x, i) { var o = el('option', '', x[0]); o.value = i; sg.appendChild(o); }); sg.value = wish.g; c.appendChild(sg);
-    var nm = el('input'); nm.type = 'text'; nm.maxLength = 40; nm.placeholder = t('आपका नाम'); nm.value = wish.name; c.appendChild(nm);
-    var ta = el('textarea'); ta.rows = 4; ta.maxLength = 200; ta.value = wish.msg; c.appendChild(ta);
-    var chips = el('div', 'chips'); c.appendChild(chips);
-    var cv = el('canvas'); c.appendChild(cv);
-    var timer = null;
-    function redraw() {
-      var go = function () { drawWish(cv); };
-      if (document.fonts && document.fonts.load) {
-        Promise.all([document.fonts.load('400 100px "Tiro Devanagari Hindi"'), document.fonts.load('700 50px "Mukta"'), document.fonts.load('600 32px "Mukta"')]).then(go, go);
-      } else go();
-    }
-    function paintThemes() {
-      clear(chips);
-      THEMES.forEach(function (x, i) {
-        var b = el('button', 'chip', x[0]); b.type = 'button'; b.setAttribute('aria-pressed', i === wish.th);
-        b.addEventListener('click', function () { wish.th = i; paintThemes(); redraw(); });
-        chips.appendChild(b);
-      });
-    }
-    sg.addEventListener('change', function () { wish.g = +sg.value; wish.msg = WISH[wish.g][1]; ta.value = wish.msg; redraw(); });
-    nm.addEventListener('input', function () { wish.name = nm.value.trim(); clearTimeout(timer); timer = setTimeout(redraw, 250); });
-    ta.addEventListener('input', function () { wish.msg = ta.value; clearTimeout(timer); timer = setTimeout(redraw, 250); });
-    var r = el('div', 'row'); c.appendChild(r);
-    var sh = el('button', 'b pri', t('शेयर करें')), dl = el('button', 'b', t('डाउनलोड')); sh.type = dl.type = 'button'; r.appendChild(sh); r.appendChild(dl);
-    function getBlob(cb) { cv.toBlob(cb, 'image/png'); }
-    dl.addEventListener('click', function () {
-      getBlob(function (b) { var a = el('a'); a.href = URL.createObjectURL(b); a.download = 'kshamapana.png'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
-    });
-    sh.addEventListener('click', function () {
-      getBlob(function (b) {
-        var f = new File([b], 'kshamapana.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: WISH[wish.g][0] + ' 🙏\nhttps://csa-arihant.github.io/jain-panchang/' }).catch(function () {});
-        else dl.click();
-      });
-    });
-    paintThemes(); redraw();
-    if (!window.PJ_stamp) window.addEventListener('load', redraw);
-  }
-
   /* ---------- अपडेट पॉपअप ---------- */
   /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
-  var APP_VERSION = '3.4';
+  var APP_VERSION = '3.5';
   var updShown = false;
   function showUpdate(worker) {
     if (updShown) return; updShown = true;
@@ -320,6 +246,6 @@
     }, { passive: true });
   })();
   window.PJ_showTab = function (id) { var b = $('t-' + id); if (b) b.click(); };
-  function buildAll() { buildTap(); buildSutra(); buildWish(); }
+  function buildAll() { buildTap(); buildSutra(); }
   buildAll();
 })();
