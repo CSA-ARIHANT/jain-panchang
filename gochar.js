@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   var P = window.PJ, host = document.getElementById('p-bday');
-  if (!P || !host || !P.kd) return;
-  var K = P.kd, IST = 330 * 60000, NSPAN = 360 / 27, KEY = 'pjPeople', DAY = 864e5;
+  if (!P || !host || !P.kd || !P.kdForm) return;
+  var K = P.kd, FM = P.kdForm, O = P.out, IST = 330 * 60000, NSPAN = 360 / 27, KEY = 'pjPeople', DAY = 864e5;
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
@@ -156,38 +156,63 @@
     '.gc-chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.gc-chips button{font:inherit;font-size:.8rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 10px}.gc .b{margin:6px 6px 6px 0}.gc-pers{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}';
   document.head.appendChild(st);
 
-  var card = el('section', 'card fx gc'), kc = host.querySelector('.kd');
-  if (kc && kc.nextSibling) host.insertBefore(card, kc.nextSibling); else host.appendChild(card);
-  card.appendChild(el('h2', '', '🔮 गोचर · कुंडली मिलान · SQL'));
-  card.appendChild(el('div', 'hint', 'पहले "लोग" में जन्म-विवरण जोड़ें। फिर हर व्यक्ति का आज का गोचर फल देखें, या दो लोगों की कुंडली का मिलान करें।'));
+  var card = FM.card; card.classList.add('gc');
   var tabs = el('div', 'gc-tabs'); tabs.setAttribute('role', 'tablist'); card.appendChild(tabs);
   var panes = {}, btns = {};
-  [['g', '🪐 गोचर फल'], ['m', '💞 कुंडली मिलान'], ['p', '👥 लोग'], ['q', '🗄️ SQL']].forEach(function (t) {
+  [['k', '🪐 कुंडली'], ['g', '🔮 गोचर'], ['m', '💞 मिलान'], ['p', '👥 लोग'], ['q', '🗄️ SQL']].forEach(function (t) {
     var b = el('button', '', t[1]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false'); tabs.appendChild(b);
-    var pn = el('div'); pn.hidden = true; card.appendChild(pn); panes[t[0]] = pn; btns[t[0]] = b;
+    var pn = t[0] === 'k' ? FM.pane : el('div'); pn.hidden = true; card.appendChild(pn); panes[t[0]] = pn; btns[t[0]] = b;
     b.addEventListener('click', function () { show(t[0]); });
   });
   function show(k) {
     Object.keys(panes).forEach(function (x) { panes[x].hidden = x !== k; btns[x].setAttribute('aria-selected', x === k ? 'true' : 'false'); });
-    if (k === 'g') refreshG(); if (k === 'm') refreshM();
+    if (k === 'm') refreshM();
   }
+
+  /* फ़ॉर्म का विवरण सहेजें (नाम हो तभी); वही व्यक्ति दोबारा हो तो अद्यतन */
+  function remember(f) {
+    var p = f.person; if (!p.name) return null;
+    var old = people.filter(function (x) { return x.name === p.name && x.date === p.date && x.time === p.time; })[0];
+    p.id = old ? old.id : 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    if (old) people[people.indexOf(old)] = p; else people.push(p);
+    save(); renderList(); fillWho(p.id); refreshM(); return p;
+  }
+  function fillWho(sel) {
+    var s = FM.who; clear(s);
+    var o = el('option', '', '➕ नया विवरण'); o.value = ''; s.appendChild(o);
+    people.forEach(function (p) { var x = el('option', '', (p.sex === 'M' ? '👨 ' : '👩 ') + p.name + ' (' + p.date.split('-').reverse().join('-') + ')'); x.value = p.id; s.appendChild(x); });
+    s.value = sel && byId(sel) ? sel : '';
+  }
+  FM.who.addEventListener('change', function () { var p = byId(FM.who.value); if (p) FM.fill(p); });
+  FM.saveBtn.addEventListener('click', function () {
+    var f = FM.read(); if (!f) return;
+    if (!remember(f)) { FM.error('सहेजने के लिए नाम लिखें।'); return; }
+    FM.saveBtn.textContent = '✅ सहेज लिया'; setTimeout(function () { FM.saveBtn.textContent = '💾 यह विवरण सहेजें'; }, 2000);
+  });
+  FM.goBtn.addEventListener('click', function () { FM.make(remember); });
 
   function personSelect(label, parent, pref) {
     parent.appendChild(el('label', '', label));
     var s = el('select'); s.setAttribute('aria-label', label); parent.appendChild(s); s.fill = function () {
       var keep = s.value; clear(s);
-      if (!people.length) { var o = el('option', '', '— पहले "लोग" में नाम जोड़ें —'); o.value = ''; s.appendChild(o); return; }
-      people.forEach(function (p) { var o = el('option', '', (p.sex === 'M' ? '👨 ' : '👩 ') + p.name + ' (' + p.date.split('-').reverse().join('-') + ')'); o.value = p.id; s.appendChild(o); });
-      var want = keep && byId(keep) ? keep : (pref && pref() ? pref().id : people[0].id); s.value = want;
+      if (!people.length) { var o = el('option', '', '— पहले ऊपर विवरण सहेजें —'); o.value = ''; s.appendChild(o); return; }
+      people.filter(function (p) { return !s.sex || p.sex === s.sex; }).forEach(function (p) { var o = el('option', '', (p.sex === 'M' ? '👨 ' : '👩 ') + p.name + ' (' + p.date.split('-').reverse().join('-') + ')'); o.value = p.id; s.appendChild(o); });
+      var want = keep && byId(keep) ? keep : (pref && pref() ? pref().id : people[0].id); s.value = want; if (s.selectedIndex < 0) s.selectedIndex = 0;
     }; return s;
   }
 
   /* ---- गोचर फल ---- */
-  var gp = panes.g, gSel = personSelect('व्यक्ति चुनें', gp), gDate = el('input'); gDate.type = 'date'; gDate.min = '1900-01-01'; gDate.max = '2050-12-31';
-  gp.appendChild(el('label', '', 'किस दिन का गोचर देखना है (खाली = आज)')); gp.appendChild(gDate);
+  var gp = panes.g;
+  function opt(parent, label, node, list) {
+    parent.appendChild(el('label', '', label)); parent.appendChild(node); node.setAttribute('aria-label', label);
+    (list || []).forEach(function (x) { var o = el('option', '', x[1]); o.value = x[0]; node.appendChild(o); }); return node;
+  }
+  var gDate = el('input'); gDate.type = 'date'; gDate.min = '1900-01-01'; gDate.max = '2050-12-31';
+  opt(gp, 'किस दिन का गोचर (खाली = आज)', gDate);
+  var gDays = opt(gp, 'आगे के कितने दिन', el('select'), [['7', '7 दिन'], ['15', '15 दिन'], ['30', '30 दिन']]);
   var gGo = el('button', 'b pri', 'गोचर फल देखें'); gGo.type = 'button'; gp.appendChild(gGo);
   var gErr = el('div', 'err'); gErr.setAttribute('role', 'alert'); gp.appendChild(gErr); var gOut = el('div'); gp.appendChild(gOut);
-  function refreshG() { gSel.fill(); }
+  [gDate, gDays].forEach(function (n) { n.addEventListener('change', function () { clear(gOut); }); });
   function baseMs() {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(gDate.value);
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], 12, 0) - IST : Date.now();
@@ -199,7 +224,9 @@
   }
   gGo.addEventListener('click', function () {
     clear(gOut); gErr.textContent = '';
-    var p = byId(gSel.value); if (!p) { gErr.textContent = 'पहले "लोग" में किसी का जन्म-विवरण जोड़ें।'; return; }
+    var f = FM.read(); if (!f) return;
+    var p = remember(f) || f.person; p.id = p.id || 'tmp'; p.name = p.name || '—';
+    var from = 'चंद्र', days = +gDays.value;
     try {
       var ms = baseMs(), G = gochar(p, ms), mo = G.rows[1], su = G.rows[0];
       gOut.appendChild(el('div', 'gc-big', p.name));
@@ -207,38 +234,48 @@
       gOut.appendChild(rowBox(G.favCount >= 6 ? 1 : G.favCount >= 4 ? 2 : 0, 'कुल गोचर: ' + G.favCount + ' / 9 ग्रह अनुकूल', G.favCount >= 6 ? 'समय सामान्यतः अनुकूल है।' : G.favCount >= 4 ? 'मिला-जुला समय; सोच-समझकर चलें।' : 'धैर्य और संयम का समय; जाप, सामायिक और स्वाध्याय बढ़ाएँ।'));
       if (G.sade) gOut.appendChild(rowBox(0, G.sade, 'शनि का यह चरण परिश्रम, धैर्य और अनुशासन सिखाता है। सेवा, दान और नियमित जाप से मन स्थिर रहता है।'));
       gOut.appendChild(el('h3', '', '🌙 चंद्र गोचर (आज का दिन)'));
-      gOut.appendChild(rowBox(mo.fav ? 1 : 0, P.RASHI[mo.r] + ' राशि में चंद्र · चंद्र से ' + mo.h + 'वाँ भाव', MOON[mo.h - 1]));
+      gOut.appendChild(rowBox(mo.fav ? 1 : 0, P.RASHI[mo.r] + ' राशि में चंद्र · ' + from + ' से ' + mo.h + 'वाँ भाव', MOON[mo.h - 1]));
       gOut.appendChild(rowBox(G.tara[1], 'तारा बल: ' + G.tara[0] + ' तारा', G.tara[1] === 1 ? 'शुभ तारा; सामान्य कामों के लिए अनुकूल।' : G.tara[1] === 2 ? 'जन्म तारा; मध्यम फल, बड़े निर्णय सोचकर लें।' : 'अशुभ तारा; नए या बड़े काम टालना और जाप-स्वाध्याय करना अच्छा।'));
       var rows = [], i, t0 = Math.floor((ms + IST) / DAY) * DAY - IST + 12 * 36e5;
-      for (i = 0; i < 7; i++) {
+      for (i = 0; i < days; i++) {
         var tm = i === 0 ? ms : t0 + i * DAY, lm = K.positions(tm).mo, h = house(rashi(lm), G.mr), tt = taraOf(nakOf(lm), G.jn), d = new Date(tm + IST);
-        rows.push([pad(d.getUTCDate()) + '-' + pad(d.getUTCMonth() + 1) + ' ' + P.VARA[d.getUTCDay()].slice(0, 3), P.RASHI[rashi(lm)], h + 'वाँ', tt[0], FAV.mo.indexOf(h) >= 0 && tt[1] !== 0 ? '✅ शुभ' : FAV.mo.indexOf(h) >= 0 || tt[1] !== 0 ? '➖ मध्यम' : '⚠️ संभलें']);
+        rows.push([pad(d.getUTCDate()) + '-' + pad(d.getUTCMonth() + 1) + ' ' + P.VARA[d.getUTCDay()].replace('वार', ''), P.RASHI[rashi(lm)], h + 'वाँ', tt[0], FAV.mo.indexOf(h) >= 0 && tt[1] !== 0 ? '✅ शुभ' : FAV.mo.indexOf(h) >= 0 || tt[1] !== 0 ? '➖ मध्यम' : '⚠️ संभलें']);
       }
-      gOut.appendChild(el('h3', '', 'अगले 7 दिन (पहली पंक्ति अभी की, आगे की दोपहर 12 बजे की स्थिति)'));
+      gOut.appendChild(el('h3', '', 'अगले ' + days + ' दिन (पहली पंक्ति अभी की, आगे की दोपहर 12 बजे की स्थिति)'));
       gOut.appendChild(tbl(['दिन', 'चंद्र राशि', 'भाव', 'तारा', 'फल'], rows));
       gOut.appendChild(el('h3', '', '☀️ सूर्य गोचर (इस माह)'));
-      gOut.appendChild(rowBox(su.fav ? 1 : 0, P.RASHI[su.r] + ' राशि में सूर्य · चंद्र से ' + su.h + 'वाँ भाव', TXT.su[su.fav ? 0 : 1]));
+      gOut.appendChild(rowBox(su.fav ? 1 : 0, P.RASHI[su.r] + ' राशि में सूर्य · ' + from + ' से ' + su.h + 'वाँ भाव', TXT.su[su.fav ? 0 : 1]));
       gOut.appendChild(el('h3', '', '🪐 अन्य ग्रहों का गोचर'));
       G.rows.forEach(function (x) {
         if (x.g === 'su' || x.g === 'mo') return;
         gOut.appendChild(rowBox(x.fav ? 1 : 0, GNAME[x.g] + ': ' + P.RASHI[x.r] + ' · ' + x.h + 'वाँ भाव · ' + (x.fav ? 'अनुकूल' : 'सावधानी'), TXT[x.g][x.fav ? 0 : 1]));
       });
       gOut.appendChild(el('div', 'hint', 'नियम: जन्म की चंद्र राशि से ग्रह किस भाव में हैं, उसी के आधार पर शुभ-अशुभ देखा गया है (पारंपरिक गोचर)। ' + DISC));
-      var sh = el('button', 'b', 'WhatsApp / शेयर'); sh.type = 'button'; gOut.appendChild(sh);
+      var tr = [['ग्रह', 'राशि', 'भाव', 'स्थिति', 'फल']];
+      G.rows.forEach(function (x) { tr.push([GNAME[x.g], P.RASHI[x.r], x.h + 'वाँ', x.fav ? 'अनुकूल' : 'सावधानी', x.g === 'mo' ? MOON[x.h - 1] : TXT[x.g][x.fav ? 0 : 1]]); });
+      var blocks = [{ p: p.name + ' · ' + 'चंद्र राशि ' + P.RASHI[G.mr] + ' · जन्म नक्षत्र ' + P.NAK[G.jn] + ' · तारीख ' + dmy(ms), b: true },
+        { p: 'कुल गोचर: ' + G.favCount + ' / 9 ग्रह अनुकूल · तारा: ' + G.tara[0] }];
+      if (G.sade) blocks.push({ p: G.sade, b: true });
+      blocks.push({ h: 'ग्रह गोचर' }, { cols: [130, 140, 90, 150, 570], rows: tr }, { h: 'अगले ' + days + ' दिन' }, { cols: [250, 230, 130, 250, 220], rows: [['दिन', 'चंद्र राशि', 'भाव', 'तारा', 'फल']].concat(rows.map(function (r) { return r.map(function (v) { return v.replace(/^[^ऀ-ॿ0-9]+/, ''); }); })) }, { p: DISC });
+      var holder = el('div'); gOut.appendChild(holder);
+      O.fontsReady().then(function () { O.exportBar(holder, O.docPages('गोचर फल', blocks), 'gochar', true); });
+      var sh = el('button', 'b', 'WhatsApp पर टेक्स्ट'); sh.type = 'button'; gOut.appendChild(sh);
       sh.addEventListener('click', function () { shareText(gochTextLines(p, G, ms)); });
     } catch (e) { gErr.textContent = 'गोचर नहीं बन पाया। ऐप दोबारा खोलकर कोशिश करें।'; }
   });
 
   /* ---- कुंडली मिलान ---- */
-  var mp = panes.m, mBoy = personSelect('वर (लड़का)', mp, function () { return people.filter(function (p) { return p.sex === 'M'; })[0]; });
+  var mp = panes.m; mp.appendChild(el('div', 'hint', 'ऊपर वर का विवरण भरकर "सहेजें" दबाएँ, फिर वधू का। उसके बाद यहाँ दोनों चुनें।'));
+  var mBoy = personSelect('वर (लड़का)', mp, function () { return people.filter(function (p) { return p.sex === 'M'; })[0]; });
   var mGirl = personSelect('वधू (लड़की)', mp, function () { return people.filter(function (p) { return p.sex === 'F'; })[0]; });
   var mGo = el('button', 'b pri', 'मिलान करें'); mGo.type = 'button'; mp.appendChild(mGo);
   var mErr = el('div', 'err'); mErr.setAttribute('role', 'alert'); mp.appendChild(mErr); var mOut = el('div'); mp.appendChild(mOut);
+  mBoy.sex = 'M'; mGirl.sex = 'F';
   function refreshM() { mBoy.fill(); mGirl.fill(); }
   mGo.addEventListener('click', function () {
     clear(mOut); mErr.textContent = '';
     var a = byId(mBoy.value), b = byId(mGirl.value);
-    if (!a || !b) { mErr.textContent = 'दोनों के जन्म-विवरण "लोग" में जोड़ें।'; return; }
+    if (!a || !b) { mErr.textContent = 'दोनों के जन्म-विवरण ऊपर भरकर सहेजें।'; return; }
     if (a.id === b.id) { mErr.textContent = 'वर और वधू में अलग-अलग व्यक्ति चुनें।'; return; }
     try {
       var R = match(kOf(a), kOf(b));
@@ -249,7 +286,14 @@
       mOut.appendChild(rowBox(2, 'मंगल दोष की जाँच', a.name + ': ' + (R.mb.lagna ? 'लग्न से मांगलिक' : 'लग्न से नहीं') + ', ' + (R.mb.chandra ? 'चंद्र से मांगलिक' : 'चंद्र से नहीं') + '\n' + b.name + ': ' + (R.mg.lagna ? 'लग्न से मांगलिक' : 'लग्न से नहीं') + ', ' + (R.mg.chandra ? 'चंद्र से मांगलिक' : 'चंद्र से नहीं')));
       mOut.lastChild.lastChild.style.whiteSpace = 'pre-line';
       mOut.appendChild(el('div', 'hint', '18 से कम गुण कमज़ोर, 18–24 मध्यम, 25–32 अच्छा और 33+ उत्तम माने जाते हैं। जैन परंपरा में गुण-मिलान से अधिक महत्त्व धर्म-संस्कार, स्वभाव और परिवार की सहमति का है। ' + DISC));
-      var sh = el('button', 'b', 'WhatsApp / शेयर'); sh.type = 'button'; mOut.appendChild(sh);
+      var blocks = [{ p: a.name + ' (वर) और ' + b.name + ' (वधू)', b: true }, { p: R.total + ' / 36 गुण · ' + R.verdict, b: true },
+        { h: 'अष्टकूट' }, { cols: [200, 100, 140, 640], rows: [['कूट', 'गुण', 'अधिकतम', 'अर्थ']].concat(R.rows.map(function (x) { return [x[0], String(x[1]), String(x[2]), x[3]]; })) }, { h: 'ध्यान दें' }];
+      R.notes.forEach(function (n) { blocks.push({ p: '• ' + n }); });
+      [[a, R.mb], [b, R.mg]].forEach(function (x) { blocks.push({ p: x[0].name + ': लग्न से ' + (x[1].lagna ? 'मांगलिक' : 'नहीं') + ', चंद्र से ' + (x[1].chandra ? 'मांगलिक' : 'नहीं') }); });
+      blocks.push({ p: DISC });
+      var holder = el('div'); mOut.appendChild(holder);
+      O.fontsReady().then(function () { O.exportBar(holder, O.docPages('कुंडली मिलान', blocks), 'kundali-milan', true); });
+      var sh = el('button', 'b', 'WhatsApp पर टेक्स्ट'); sh.type = 'button'; mOut.appendChild(sh);
       sh.addEventListener('click', function () {
         shareText(['💞 कुंडली मिलान', a.name + ' (वर) + ' + b.name + ' (वधू)', R.total + ' / 36 गुण · ' + R.verdict, ''].concat(R.rows.map(function (x) { return x[0] + ': ' + x[1] + '/' + x[2]; })).concat(['', DISC, 'जैन पंचांग']).join('\n'));
       });
@@ -257,45 +301,7 @@
   });
 
   /* ---- लोग ---- */
-  var pp = panes.p, pForm = el('div');
-  pp.appendChild(el('h3', '', 'नया व्यक्ति जोड़ें')); pp.appendChild(pForm);
-  function fld(label, node) { pForm.appendChild(el('label', '', label)); pForm.appendChild(node); node.setAttribute('aria-label', label); return node; }
-  function inp(type) { var i = el('input'); i.type = type; return i; }
-  var fName = fld('नाम', inp('text')); fName.maxLength = 40;
-  var fSex = fld('लिंग (मिलान में वर/वधू के लिए)', el('select')); [['M', 'पुरुष'], ['F', 'महिला']].forEach(function (x) { var o = el('option', '', x[1]); o.value = x[0]; fSex.appendChild(o); });
-  var fDate = fld('जन्म दिनांक', inp('date')); fDate.min = '1900-01-01'; fDate.max = '2050-12-31';
-  var fTime = fld('जन्म समय (भारतीय समय)', inp('time'));
-  var fCity = fld('जन्म स्थान', el('select'));
-  P.CITIES.forEach(function (x, i) { var o = el('option', '', x[0]); o.value = i; fCity.appendChild(o); });
-  var oo = el('option', '', 'अन्य: अक्षांश/देशांतर खुद भरें'); oo.value = 'x'; fCity.appendChild(oo);
-  var ll = el('div'); ll.hidden = true; pForm.appendChild(ll);
-  var fLat = inp('number'), fLon = inp('number'); fLat.step = fLon.step = 'any';
-  ll.appendChild(el('label', '', 'अक्षांश (उत्तर +, जैसे 25.34)')); ll.appendChild(fLat); ll.appendChild(el('label', '', 'देशांतर (पूर्व +, जैसे 74.63)')); ll.appendChild(fLon);
-  fCity.addEventListener('change', function () { ll.hidden = fCity.value !== 'x'; });
-  var pAdd = el('button', 'b pri', '➕ सहेजें'), pFill = el('button', 'b', 'ऊपर बनाई कुंडली का डेटा भरें'); pAdd.type = pFill.type = 'button'; pForm.appendChild(pAdd); pForm.appendChild(pFill);
-  var pErr = el('div', 'err'); pErr.setAttribute('role', 'alert'); pForm.appendChild(pErr);
-  pFill.addEventListener('click', function () {
-    try {
-      var l = JSON.parse(localStorage.getItem('pjKundali') || 'null'); if (!l) { pErr.textContent = 'ऊपर अभी कोई कुंडली नहीं बनी।'; return; }
-      fName.value = l.name || ''; fDate.value = l.date || ''; fTime.value = l.time || '';
-      if (l.city !== 'x') fCity.value = l.city; else { fCity.value = 'x'; fLat.value = l.la; fLon.value = l.lo; }
-      ll.hidden = fCity.value !== 'x'; pErr.textContent = '';
-    } catch (e) { pErr.textContent = 'डेटा नहीं मिला।'; }
-  });
-  pAdd.addEventListener('click', function () {
-    pErr.textContent = '';
-    var nm = fName.value.trim(), dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fDate.value), tm = /^(\d{2}):(\d{2})/.exec(fTime.value), c;
-    if (!nm) { pErr.textContent = 'नाम लिखें।'; return; }
-    if (!dm || +dm[1] < 1900 || +dm[1] > 2050) { pErr.textContent = 'सही जन्म दिनांक चुनें (1900 से 2050)।'; return; }
-    if (!tm) { pErr.textContent = 'जन्म समय भरें; लग्न के लिए ज़रूरी है।'; return; }
-    if (fCity.value === 'x') {
-      var la = parseFloat(fLat.value), lo = parseFloat(fLon.value);
-      if (!inIndiaish(la, lo)) { pErr.textContent = 'सही अक्षांश और देशांतर भरें।'; return; }
-      c = ['अन्य स्थान', la, lo];
-    } else c = P.CITIES[+fCity.value];
-    people.push({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name: nm, sex: fSex.value, date: fDate.value, time: tm[1] + ':' + tm[2], place: c[0], lat: c[1], lon: c[2] });
-    save(); fName.value = ''; renderList(); pErr.textContent = '';
-  });
+  var pp = panes.p;
   pp.appendChild(el('h3', '', 'सहेजे हुए लोग')); var list = el('div'); pp.appendChild(list);
   function renderList() {
     clear(list);
@@ -304,10 +310,10 @@
       var r = el('div', 'gc-row'), h = el('div', 'gc-pers'), tx = el('div');
       tx.appendChild(el('b', '', (p.sex === 'M' ? '👨 ' : '👩 ') + p.name)); tx.appendChild(el('div', 'hint', p.date.split('-').reverse().join('-') + ' · ' + p.time + ' · ' + p.place));
       var bg = el('button', 'b', '🪐 गोचर'), bd = el('button', 'b', '🗑️ हटाएँ'); bg.type = bd.type = 'button';
-      bg.addEventListener('click', function () { show('g'); gSel.value = p.id; gGo.click(); });
+      bg.addEventListener('click', function () { FM.fill(p); fillWho(p.id); show('g'); gGo.click(); });
       var armed = false; bd.addEventListener('click', function () {
         if (!armed) { armed = true; bd.textContent = 'पक्का हटाएँ?'; setTimeout(function () { armed = false; bd.textContent = '🗑️ हटाएँ'; }, 4000); return; }
-        people = people.filter(function (x) { return x.id !== p.id; }); save(); renderList();
+        people = people.filter(function (x) { return x.id !== p.id; }); save(); renderList(); fillWho(); refreshM();
       });
       h.appendChild(tx); var bw = el('div'); bw.appendChild(bg); bw.appendChild(bd); h.appendChild(bw); r.appendChild(h); list.appendChild(r);
     });
@@ -346,7 +352,7 @@
       var p = { id: String(v[0]), name: String(v[1] == null ? '' : v[1]).slice(0, 40), sex: v[2], date: String(v[3]), time: String(v[4]), place: String(v[5] == null ? '' : v[5]), lat: +v[6], lon: +v[7] };
       if (p.name && valid(p)) next.push(p);
     });
-    people = next; save(); renderList(); refreshG(); refreshM();
+    people = next; save(); renderList(); fillWho(); refreshM();
   }
   qGo.addEventListener('click', function () {
     clear(qOut); qErr.textContent = '';
@@ -367,5 +373,6 @@
     }).then(function () { qGo.disabled = false; });
   });
 
-  renderList(); show(people.length ? 'g' : 'p');
+  FM.onStale.push(function () { clear(gOut); gErr.textContent = ''; });
+  fillWho(); renderList(); refreshM(); show('k');
 })();

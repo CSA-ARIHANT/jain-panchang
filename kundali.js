@@ -234,7 +234,7 @@
   }
 
   /* ---------- PDF (हर पन्ना JPEG चित्र; आख़िरी पन्ने का लिंक क्लिक होता है) ---------- */
-  function makePDF(canvases) {
+  function makePDF(canvases, noLink) {
     var enc = new TextEncoder(), parts = [], len = 0, off = [], n = canvases.length;
     function put(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
     function obj(id, body, stream) {
@@ -251,7 +251,7 @@
       var id = 3 + p * 3, bin = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), img = new Uint8Array(bin.length), j;
       for (j = 0; j < bin.length; j++) img[j] = bin.charCodeAt(j);
       var content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
-      obj(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (id + 2) + ' 0 R >> >> /Contents ' + (id + 1) + ' 0 R' + (p === n - 1 ? ' /Annots [' + linkId + ' 0 R]' : '') + ' >>');
+      obj(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (id + 2) + ' 0 R >> >> /Contents ' + (id + 1) + ' 0 R' + (p === n - 1 && !noLink ? ' /Annots [' + linkId + ' 0 R]' : '') + ' >>');
       obj(id + 1, '<< /Length ' + content.length + ' >>', content);
       obj(id + 2, '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>', img);
     });
@@ -272,6 +272,64 @@
     return Promise.all([document.fonts.load('400 28px "Mukta"', 'कुंडली'), document.fonts.load('700 28px "Mukta"', 'कुंडली')]).catch(function () {});
   }
 
+  /* ---------- साझा आउटपुट: PDF और चित्र ---------- */
+  function stitch(pages) {
+    if (pages.length === 1) return pages[0];
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H * pages.length;
+    var c = cv.getContext('2d'); pages.forEach(function (p, i) { c.drawImage(p, 0, i * H); }); return cv;
+  }
+  function shareFile(file) {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: 'जैन पंचांग ' + APP_URL }).catch(function () {});
+    else download(file, file.name);
+  }
+  function exportBar(parent, pages, base, noLink) {
+    var r = el('div', 'row kd-exp'); parent.appendChild(r);
+    function btn(label, cls, fn) { var b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); r.appendChild(b); }
+    function png(done) { stitch(pages).toBlob(function (bl) { if (bl) done(bl); else window.alert('चित्र नहीं बन पाया। PDF डाउनलोड करें।'); }, 'image/png'); }
+    btn('📄 PDF डाउनलोड', 'b pri', function () { download(makePDF(pages, noLink), base + '.pdf'); });
+    btn('🖼️ चित्र डाउनलोड', 'b pri', function () { png(function (bl) { download(bl, base + '.png'); }); });
+    btn('PDF शेयर', 'b', function () { shareFile(new File([makePDF(pages, noLink)], base + '.pdf', { type: 'application/pdf' })); });
+    btn('चित्र शेयर', 'b', function () { png(function (bl) { shareFile(new File([bl], base + '.png', { type: 'image/png' })); }); });
+  }
+  /* सामान्य रिपोर्ट के A4 पन्ने। blocks: {h:शीर्षक} | {p:अनुच्छेद, b:मोटा} | {cols:[चौड़ाई,...], rows:[[...]]} (कुल चौड़ाई 1080) */
+  function docPages(title, blocks) {
+    var pages = [], c, y, BOTTOM = H - 90;
+    function next() {
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H; c = cv.getContext('2d'); pages.push(cv);
+      c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.strokeStyle = ACC; c.lineWidth = 4; c.strokeRect(30, 30, W - 60, H - 60);
+      c.textAlign = 'center'; c.fillStyle = ACC; c.font = '700 50px ' + F; c.fillText('॥ ' + title + ' ॥', W / 2, 112, W - 2 * M);
+      c.fillStyle = MUT; c.font = '400 26px ' + F; c.fillText('जैन पंचांग · पृष्ठ ' + pages.length, W / 2, 152);
+      c.textAlign = 'left'; y = 215;
+    }
+    function room(h) { if (y + h > BOTTOM) next(); c.textAlign = 'left'; }
+    function lines(text, width) {
+      var out = [];
+      String(text).split('\n').forEach(function (part) { out = out.concat(wrap(c, part, width)); });
+      return out;
+    }
+    next();
+    blocks.forEach(function (bl) {
+      if (bl.h) { room(150); y = heading(c, bl.h, y + 10); return; }
+      if (bl.rows) {
+        bl.rows.forEach(function (row, n) {
+          var font = (n === 0 ? '700 ' : '400 ') + '25px ' + F; c.font = font;
+          var cells = row.map(function (v, i) { return lines(v, bl.cols[i] - 18); });
+          var h = Math.max.apply(null, cells.map(function (x) { return x.length; })) * 34 + 14;
+          room(h); c.font = font;
+          if (n % 2 === 0) { c.fillStyle = '#F4F0FD'; c.fillRect(M, y - 30, W - 2 * M, h); }
+          var x = M + 10; c.fillStyle = INK;
+          cells.forEach(function (cl, i) { cl.forEach(function (ln, j) { c.fillText(ln, x, y + j * 34, bl.cols[i] - 14); }); x += bl.cols[i]; });
+          y += h;
+        });
+        y += 16; return;
+      }
+      var font = (bl.b ? '700 ' : '400 ') + '27px ' + F; c.font = font;
+      lines(bl.p, W - 2 * M).forEach(function (ln) { room(40); c.font = font; c.fillStyle = INK; c.fillText(ln, M, y); y += 40; });
+      y += 8;
+    });
+    return pages;
+  }
+
   /* ---------- स्क्रीन ---------- */
   var st = el('style');
   st.textContent = '.kd label{display:block;font-size:.85rem;color:var(--muted);margin:2px 0}.kd input[type=time],.kd input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;box-sizing:border-box}' +
@@ -280,10 +338,14 @@
   document.head.appendChild(st);
 
   var card = el('section', 'card fx kd'); host.appendChild(card);
-  card.appendChild(el('h2', '', '🪐 जन्म कुंडली'));
+  card.appendChild(el('h2', '', '🪐 जन्म कुंडली · गोचर · मिलान'));
+  card.appendChild(el('div', 'muted', 'जन्म विवरण एक ही बार भरें, फिर नीचे से कुंडली, गोचर या मिलान चुनें।'));
   function field(label, node, parent) { var l = el('label', '', label); (parent || card).appendChild(l); (parent || card).appendChild(node); node.setAttribute('aria-label', label); return node; }
   function input(type) { var i = el('input'); i.type = type; return i; }
+  var who = field('सहेजे हुए लोगों से चुनें', el('select'));
   var nm = field('नाम', input('text')); nm.maxLength = 40;
+  var sex = field('लिंग (मिलान में वर / वधू)', el('select'));
+  [['M', 'पुरुष'], ['F', 'महिला']].forEach(function (x) { var o = el('option', '', x[1]); o.value = x[0]; sex.appendChild(o); });
   var dt = field('जन्म दिनांक', input('date')); dt.min = '1900-01-01'; dt.max = '2050-12-31';
   var tm = field('जन्म समय (भारतीय समय)', input('time'));
   var city = field('जन्म स्थान', el('select'));
@@ -293,7 +355,9 @@
   /* ---------- नक्शे से जन्म स्थान (OpenStreetMap; इंटरनेट चाहिए) ---------- */
   var LF = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
   var picked = null, map = null, dot = null, loading = null, seq = 0;
+  var mapBtn = el('button', 'b', '🗺️ नक्शे से जन्म स्थान चुनें'); mapBtn.type = 'button'; card.appendChild(mapBtn);
   var other = el('div'); other.hidden = true; card.appendChild(other);
+  mapBtn.addEventListener('click', function () { stale(); city.value = 'x'; syncPlace(); });
   other.appendChild(el('label', '', 'गाँव / शहर का नाम लिखकर खोजें, या नक्शे पर उस जगह को छुएँ'));
   var bar = el('div', 'row'), q = input('text'), find = el('button', 'b', '🔍 खोजें'); find.type = 'button';
   q.placeholder = 'जैसे: मांडल, भीलवाड़ा'; q.setAttribute('aria-label', 'स्थान खोजें'); bar.appendChild(q); bar.appendChild(find); other.appendChild(bar);
@@ -366,45 +430,60 @@
   }
   find.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
-  function syncPlace() { other.hidden = city.value !== 'x'; if (!other.hidden) openMap(); }
+  function syncPlace() { other.hidden = city.value !== 'x'; mapBtn.hidden = !other.hidden; if (!other.hidden) openMap(); }
   city.addEventListener('change', syncPlace);
   /* पेज छिपा रहते नक्शे का आकार नहीं बनता, इसलिए पेज खुलने पर दोबारा नापें */
   if (window.ResizeObserver) new ResizeObserver(function () { if (map) map.invalidateSize(); }).observe(box);
-  var go = el('button', 'b pri', 'कुंडली बनाएँ'); go.type = 'button'; card.appendChild(go);
+  var saveBtn = el('button', 'b', '💾 यह विवरण सहेजें'); saveBtn.type = 'button'; card.appendChild(saveBtn);
   var err = el('div', 'err'); err.setAttribute('role', 'alert'); card.appendChild(err);
-  var out = el('div'); card.appendChild(out);
+
+  var onStale = [];
+  function stale() { err.textContent = ''; onStale.forEach(function (f) { f(); }); }
+  card.addEventListener('input', function (e) { if (e.target === nm || e.target === dt || e.target === tm || e.target === sex) stale(); });
+  card.addEventListener('change', function (e) { if (e.target === city || e.target === dt || e.target === tm || e.target === sex) stale(); });
+
+  /* फ़ॉर्म पढ़ें: गलती हो तो संदेश दिखाकर null */
+  function read() {
+    err.textContent = '';
+    var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dt.value), t = /^(\d{2}):(\d{2})/.exec(tm.value);
+    function bad(msg) { err.textContent = msg; err.scrollIntoView({ block: 'center' }); return null; }
+    if (!dm || +dm[1] < 1900 || +dm[1] > 2050) return bad('सही जन्म दिनांक चुनें (1900 से 2050)।');
+    if (!t) return bad('जन्म समय भरें। लग्न के लिए समय ज़रूरी है।');
+    if (city.value === 'x' && !picked) return bad('नक्शे पर जन्म स्थान चुनें।');
+    var c = city.value === 'x' ? [picked.name, picked.lat, picked.lon] : P.CITIES[+city.value];
+    try { localStorage.setItem('pjKundali', JSON.stringify({ name: nm.value, sex: sex.value, date: dt.value, time: tm.value, city: city.value, pl: picked ? picked.name : '', la: picked ? picked.lat : '', lo: picked ? picked.lon : '' })); } catch (e) {}
+    return {
+      person: { name: nm.value.trim(), sex: sex.value, date: dt.value, time: t[1] + ':' + t[2], place: c[0], lat: c[1], lon: c[2] },
+      inp: { name: nm.value.trim() || '—', y: +dm[1], m: +dm[2], d: +dm[3], h: +t[1], mi: +t[2], place: c[0], lat: c[1], lon: c[2] }
+    };
+  }
+  /* सहेजा हुआ व्यक्ति फ़ॉर्म में भरें */
+  function fill(p) {
+    nm.value = p.name; sex.value = p.sex; dt.value = p.date; tm.value = p.time;
+    var at = -1; P.CITIES.forEach(function (x, i) { if (at < 0 && Math.abs(x[1] - p.lat) < 1e-4 && Math.abs(x[2] - p.lon) < 1e-4) at = i; });
+    if (at >= 0) city.value = String(at); else { city.value = 'x'; picked = { name: p.place, lat: +p.lat, lon: +p.lon }; }
+    syncPlace(); mark(true); stale();
+  }
 
   try {
     var last = JSON.parse(localStorage.getItem('pjKundali') || 'null');
-    if (last) { nm.value = last.name; dt.value = last.date; tm.value = last.time; city.value = last.city; var la = parseFloat(last.la), lo = parseFloat(last.lo); if (inIndia(la, lo)) picked = { name: last.pl || 'चुना गया स्थान', lat: la, lon: lo }; syncPlace(); }
+    if (last) { nm.value = last.name; if (last.sex) sex.value = last.sex; dt.value = last.date; tm.value = last.time; city.value = last.city; var la = parseFloat(last.la), lo = parseFloat(last.lo); if (inIndia(la, lo)) picked = { name: last.pl || 'चुना गया स्थान', lat: la, lon: lo }; syncPlace(); }
   } catch (e) {}
-  function stale() { while (out.firstChild) out.removeChild(out.firstChild); err.textContent = ''; }
-  card.addEventListener('input', stale); card.addEventListener('change', stale);
 
-  go.addEventListener('click', function () {
-    stale();
-    var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dt.value), t = /^(\d{2}):(\d{2})/.exec(tm.value);
-    if (!dm || +dm[1] < 1900 || +dm[1] > 2050) { err.textContent = 'सही जन्म दिनांक चुनें (1900 से 2050)।'; return; }
-    if (!t) { err.textContent = 'जन्म समय भरें। लग्न के लिए समय ज़रूरी है।'; return; }
-    if (city.value === 'x' && !picked) { err.textContent = 'नक्शे पर जन्म स्थान चुनें।'; return; }
-    var c = city.value === 'x' ? [picked.name, picked.lat, picked.lon] : P.CITIES[+city.value];
-    var inp = { name: nm.value.trim() || '—', y: +dm[1], m: +dm[2], d: +dm[3], h: +t[1], mi: +t[2], place: c[0], lat: c[1], lon: c[2] };
-    try { localStorage.setItem('pjKundali', JSON.stringify({ name: nm.value, date: dt.value, time: tm.value, city: city.value, pl: picked ? picked.name : '', la: picked ? picked.lat : '', lo: picked ? picked.lon : '' })); } catch (e) {}
+  /* कुंडली का विकल्प (gochar.js इसे अपने टैब में रखता है) */
+  var kPane = el('div'), go = el('button', 'b pri', 'कुंडली बनाएँ'), out = el('div'); go.type = 'button';
+  kPane.appendChild(go); kPane.appendChild(out);
+  onStale.push(function () { out.textContent = ''; });
+  function makeKundali(onInput) {
+    var f = read(); if (!f) return;
+    out.textContent = ''; if (onInput) onInput(f);
     go.disabled = true;
     fontsReady().then(function () {
-      var K = compute(inp), pages = render(K);
-      window.PJ_lastKundali = K;
-      var dl = el('button', 'b pri', '📄 PDF डाउनलोड करें'), sh = el('button', 'b', 'PDF शेयर करें'), r = el('div', 'row');
-      dl.type = sh.type = 'button'; r.appendChild(dl); r.appendChild(sh); out.appendChild(r);
-      dl.addEventListener('click', function () { download(makePDF(pages), 'janm-kundali.pdf'); });
-      sh.addEventListener('click', function () {
-        var file = new File([makePDF(pages)], 'janm-kundali.pdf', { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: 'जन्म कुंडली · जैन पंचांग ' + APP_URL }).catch(function () {});
-        else download(file, 'janm-kundali.pdf');
-      });
+      var K = compute(f.inp), pages = render(K);
+      exportBar(out, pages, 'janm-kundali');
       pages.forEach(function (p, i) { p.setAttribute('role', 'img'); p.setAttribute('aria-label', 'जन्म कुंडली पृष्ठ ' + (i + 1)); out.appendChild(p); });
     }).catch(function () { err.textContent = 'कुंडली नहीं बन पाई। ऐप दोबारा खोलकर कोशिश करें।'; }).then(function () { go.disabled = false; });
-  });
+  }
 
   /* ---------- जैन पंचांग का QR और लिंक ---------- */
   var s = el('section', 'card fx kd kd-share'); host.appendChild(s);
@@ -419,4 +498,6 @@
   });
   /* गोचर और कुंडली-मिलान (gochar.js) के लिए */
   P.kd = { compute: compute, positions: positions, GR: GR, LORD: LORD };
+  P.out = { exportBar: exportBar, docPages: docPages, fontsReady: fontsReady };
+  P.kdForm = { card: card, pane: kPane, goBtn: go, saveBtn: saveBtn, who: who, read: read, fill: fill, make: makeKundali, onStale: onStale, error: function (m) { err.textContent = m; } };
 })();

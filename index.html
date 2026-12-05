@@ -717,7 +717,7 @@ img, svg, input, select, textarea { max-width: 100%; }
   </script>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="विभाग"><button type="button" role="tab" id="t-home" data-tab="home" aria-selected="true"><span class="ti">🏠</span><span>होम</span></button><button type="button" role="tab" id="t-pach" data-tab="pach" aria-selected="false"><span class="ti">📖</span><span>पच्चक्खाण</span></button><button type="button" role="tab" id="t-ch" data-tab="ch" aria-selected="false"><span class="ti">🕰️</span><span>चौघड़िया</span></button><button type="button" role="tab" id="t-muh" data-tab="muh" aria-selected="false"><span class="ti">☀️</span><span>मुहूर्त</span></button><button type="button" role="tab" id="t-pk" data-tab="pk" aria-selected="false"><span class="ti">📅</span><span>पक्खी</span></button><button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreGrid" aria-selected="false"><span class="ti">⋯</span><span>अन्य</span></button></nav>
-  <div class="more-grid" id="moreGrid" role="tablist" aria-label="अन्य विभाग" hidden><button type="button" role="tab" id="t-kal" data-tab="kal" aria-selected="false"><span class="ti">🌼</span><span>कल्याणक</span></button><button type="button" role="tab" id="t-parv" data-tab="parv" aria-selected="false"><span class="ti">🚩</span><span>जैन पर्व</span></button><button type="button" role="tab" id="t-dpv" data-tab="dpv" aria-selected="false"><span class="ti">🪔</span><span>दीपावली पूजन</span></button><button type="button" role="tab" id="t-arya" data-tab="arya" aria-selected="false"><span class="ti">🎉</span><span>त्यौहार</span></button><button type="button" role="tab" id="t-avk" data-tab="avk" aria-selected="false"><span class="ti">💼</span><span>अवकाश</span></button><button type="button" role="tab" id="t-det" data-tab="det" aria-selected="false"><span class="ti">📜</span><span>पंचांग विवरण</span></button><button type="button" role="tab" id="t-jaap" data-tab="jaap" aria-selected="false"><span class="ti">📿</span><span>नवकार जाप</span></button><button type="button" role="tab" id="t-fb" data-tab="fb" aria-selected="false"><span class="ti">💬</span><span>फीडबैक</span></button><button type="button" role="tab" id="t-tap" data-tab="tap" aria-selected="false"><span class="ti">🌿</span><span>तप डायरी</span></button><button type="button" role="tab" id="t-sutra" data-tab="sutra" aria-selected="false"><span class="ti">📜</span><span>सूत्र</span></button><button type="button" role="tab" id="t-wish" data-tab="wish" aria-selected="false"><span class="ti">💌</span><span>क्षमापना कार्ड</span></button><button type="button" role="tab" id="t-bday" data-tab="bday" aria-selected="false"><span class="ti">🪐</span><span>जन्म कुंडली</span></button></div>
+  <div class="more-grid" id="moreGrid" role="tablist" aria-label="अन्य विभाग" hidden><button type="button" role="tab" id="t-anu" data-tab="anu" aria-selected="false"><span class="ti">🔢</span><span>आनुपूर्वी</span></button><button type="button" role="tab" id="t-kal" data-tab="kal" aria-selected="false"><span class="ti">🌼</span><span>कल्याणक</span></button><button type="button" role="tab" id="t-parv" data-tab="parv" aria-selected="false"><span class="ti">🚩</span><span>जैन पर्व</span></button><button type="button" role="tab" id="t-dpv" data-tab="dpv" aria-selected="false"><span class="ti">🪔</span><span>दीपावली पूजन</span></button><button type="button" role="tab" id="t-arya" data-tab="arya" aria-selected="false"><span class="ti">🎉</span><span>त्यौहार</span></button><button type="button" role="tab" id="t-avk" data-tab="avk" aria-selected="false"><span class="ti">💼</span><span>अवकाश</span></button><button type="button" role="tab" id="t-det" data-tab="det" aria-selected="false"><span class="ti">📜</span><span>पंचांग विवरण</span></button><button type="button" role="tab" id="t-jaap" data-tab="jaap" aria-selected="false"><span class="ti">📿</span><span>नवकार जाप</span></button><button type="button" role="tab" id="t-fb" data-tab="fb" aria-selected="false"><span class="ti">💬</span><span>फीडबैक</span></button><button type="button" role="tab" id="t-tap" data-tab="tap" aria-selected="false"><span class="ti">🌿</span><span>तप डायरी</span></button><button type="button" role="tab" id="t-sutra" data-tab="sutra" aria-selected="false"><span class="ti">📜</span><span>सूत्र</span></button><button type="button" role="tab" id="t-wish" data-tab="wish" aria-selected="false"><span class="ti">💌</span><span>क्षमापना कार्ड</span></button><button type="button" role="tab" id="t-bday" data-tab="bday" aria-selected="false"><span class="ti">🪐</span><span>जन्म कुंडली</span></button></div>
   <div class="tabpanel" id="p-home" role="tabpanel">
   <div class="home-grid">
   <div class="home-main">
@@ -1123,6 +1123,7 @@ img, svg, input, select, textarea { max-width: 100%; }
   <div class="tabpanel" id="p-sutra" role="tabpanel" hidden></div>
   <div class="tabpanel" id="p-wish" role="tabpanel" hidden></div>
   <div class="tabpanel" id="p-bday" role="tabpanel" hidden></div>
+  <div class="tabpanel" id="p-anu" role="tabpanel" hidden></div>
 
   <div class="tabpanel" id="p-fb" role="tabpanel" hidden>
   <section class="card rv" id="rvBox" style="display:none" aria-labelledby="rvTitle">
@@ -1897,8 +1898,8 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     for (i = 0; i < bs.length; i++) bs[i].addEventListener('scroll', function () { this.setAttribute('data-st', String(this.scrollTop)); }, { passive: true });
   })();
 
-  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'wish', 'bday'];
-  var MORE = ['kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'wish', 'bday'];
+  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'wish', 'bday', 'anu'];
+  var MORE = ['kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'wish', 'bday', 'anu'];
   function showTab(id) {
     TABIDS.forEach(function (t) {
       var p = $('p-' + t), b = $('t-' + t);
@@ -2575,6 +2576,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
 <script src="features.js"></script>
 <script src="kundali.js"></script>
 <script src="gochar.js"></script>
+<script src="anupurvi.js"></script>
 <script src="share-full.js"></script>
 <script>
 (function () {
