@@ -334,7 +334,8 @@
       var y = M;
       blocks.forEach(function (b) { b.draw(ctx, y); y += b.h + GAP; });
 
-      return new Promise(function (res) { c.toBlob(res, 'image/png'); });
+      var out = window.PJ_stamp ? window.PJ_stamp(c) : c;
+      return new Promise(function (res) { out.toBlob(res, 'image/png'); });
     });
   }
 

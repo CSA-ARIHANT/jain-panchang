@@ -227,14 +227,36 @@
       y += 22;
     });
     f.fillStyle = MUT; f.font = '400 24px ' + F; wrap(f, 'ध्यान दें: ' + DISCLAIMER, W - 2 * M).forEach(function (ln) { y += 36; f.fillText(ln, M, y); });
-    drawQR(f, W / 2 - 150, 1250, 300);
-    f.textAlign = 'center'; f.fillStyle = INK; f.font = '700 30px ' + F; f.fillText('जैन पंचांग खोलने के लिए QR स्कैन करें', W / 2, 1600);
-    f.fillStyle = ACC; f.font = '400 28px ' + F; f.fillText(APP_URL, W / 2, 1648);
     return [a.cv, b.cv, e.cv];
   }
 
+  /* ---------- हर PDF / चित्र पर QR और लिंक (प्रसार के लिए) ---------- */
+  function footer(c, w, top, fh) {
+    var q = fh - 20, x = Math.round(w * 0.04), tx = x + q + 28;
+    c.save(); c.shadowColor = 'transparent';
+    c.fillStyle = '#F4F0FD'; c.fillRect(0, top, w, fh);
+    drawQR(c, x, top + 10, q);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = INK; c.font = '700 ' + Math.round(fh * .17) + 'px ' + F; c.fillText('QR स्कैन करें · जैन पंचांग खोलें', tx, top + fh * .43, w - tx - 20);
+    c.fillStyle = ACC; c.font = '700 ' + Math.round(fh * .14) + 'px ' + F; c.fillText(APP_URL, tx, top + fh * .7, w - tx - 20);
+    c.restore();
+  }
+  /* चित्र के नीचे पट्टी जोड़कर नया कैनवास (कार्ड के लिए) */
+  function stamp(src) {
+    var fh = Math.round(src.width * 0.2), cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height + fh;
+    var c = cv.getContext('2d'); c.drawImage(src, 0, 0); footer(c, cv.width, src.height, fh); return cv;
+  }
+  window.PJ_stamp = stamp;
+  /* A4 पन्ना: आकार वही रहे, इसलिए सामग्री थोड़ी छोटी करके नीचे पट्टी */
+  function stampPage(src) {
+    var fh = 200, k = (H - fh) / H, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.drawImage(src, (W - W * k) / 2, 0, W * k, H * k); footer(c, W, H - fh, fh);
+    cv.pjLink = [H - fh, H]; return cv;
+  }
+
   /* ---------- PDF (हर पन्ना JPEG चित्र; आख़िरी पन्ने का लिंक क्लिक होता है) ---------- */
-  function makePDF(canvases, noLink) {
+  function makePDF(canvases) {
     var enc = new TextEncoder(), parts = [], len = 0, off = [], n = canvases.length;
     function put(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
     function obj(id, body, stream) {
@@ -242,7 +264,7 @@
       if (stream) { put('\nstream\n'); put(stream); put('\nendstream'); }
       put('\nendobj\n');
     }
-    var PW = 595.28, PH = 841.89, kids = [], i, linkId = 3 + n * 3, k = PW / W;
+    var PW = 595.28, PH = 841.89, kids = [], i, linkId = 3 + n * 3, k = PW / W, links = [];
     put('%PDF-1.4\n');
     for (i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
@@ -251,13 +273,16 @@
       var id = 3 + p * 3, bin = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), img = new Uint8Array(bin.length), j;
       for (j = 0; j < bin.length; j++) img[j] = bin.charCodeAt(j);
       var content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
-      obj(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (id + 2) + ' 0 R >> >> /Contents ' + (id + 1) + ' 0 R' + (p === n - 1 && !noLink ? ' /Annots [' + linkId + ' 0 R]' : '') + ' >>');
+      obj(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (id + 2) + ' 0 R >> >> /Contents ' + (id + 1) + ' 0 R' + (cv.pjLink ? ' /Annots [' + (linkId + links.length) + ' 0 R]' : '') + ' >>');
+      if (cv.pjLink) links.push(cv.pjLink);
       obj(id + 1, '<< /Length ' + content.length + ' >>', content);
       obj(id + 2, '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>', img);
     });
-    /* QR से URL तक का हिस्सा (कैनवास y 1250–1665) */
-    obj(linkId, '<< /Type /Annot /Subtype /Link /Rect [' + [250 * k, PH - 1665 * k, (W - 250) * k, PH - 1250 * k].map(function (v) { return v.toFixed(2); }).join(' ') + '] /Border [0 0 0] /A << /S /URI /URI (' + APP_URL + ') >> >>');
-    var x = len, total = linkId + 1;
+    /* हर पन्ने पर QR / URL वाला हिस्सा क्लिक होता है */
+    links.forEach(function (r, n) {
+      obj(linkId + n, '<< /Type /Annot /Subtype /Link /Rect [0 ' + (PH - r[1] * k).toFixed(2) + ' ' + PW + ' ' + (PH - r[0] * k).toFixed(2) + '] /Border [0 0 0] /A << /S /URI /URI (' + APP_URL + ') >> >>');
+    });
+    var x = len, total = linkId + links.length;
     put('xref\n0 ' + total + '\n0000000000 65535 f \n');
     for (i = 1; i < total; i++) put(('000000000' + off[i]).slice(-10) + ' 00000 n \n');
     put('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF');
@@ -282,13 +307,14 @@
     if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: 'जैन पंचांग ' + APP_URL }).catch(function () {});
     else download(file, file.name);
   }
-  function exportBar(parent, pages, base, noLink) {
+  function exportBar(parent, rawPages, base) {
+    var pages = rawPages.map(stampPage);
     var r = el('div', 'row kd-exp'); parent.appendChild(r);
     function btn(label, cls, fn) { var b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); r.appendChild(b); }
     function png(done) { stitch(pages).toBlob(function (bl) { if (bl) done(bl); else window.alert('चित्र नहीं बन पाया। PDF डाउनलोड करें।'); }, 'image/png'); }
-    btn('📄 PDF डाउनलोड', 'b pri', function () { download(makePDF(pages, noLink), base + '.pdf'); });
+    btn('📄 PDF डाउनलोड', 'b pri', function () { download(makePDF(pages), base + '.pdf'); });
     btn('🖼️ चित्र डाउनलोड', 'b pri', function () { png(function (bl) { download(bl, base + '.png'); }); });
-    btn('PDF शेयर', 'b', function () { shareFile(new File([makePDF(pages, noLink)], base + '.pdf', { type: 'application/pdf' })); });
+    btn('PDF शेयर', 'b', function () { shareFile(new File([makePDF(pages)], base + '.pdf', { type: 'application/pdf' })); });
     btn('चित्र शेयर', 'b', function () { png(function (bl) { shareFile(new File([bl], base + '.png', { type: 'image/png' })); }); });
   }
   /* सामान्य रिपोर्ट के A4 पन्ने। blocks: {h:शीर्षक} | {p:अनुच्छेद, b:मोटा} | {cols:[चौड़ाई,...], rows:[[...]]} (कुल चौड़ाई 1080) */

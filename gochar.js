@@ -258,7 +258,7 @@
       if (G.sade) blocks.push({ p: G.sade, b: true });
       blocks.push({ h: 'ग्रह गोचर' }, { cols: [130, 140, 90, 150, 570], rows: tr }, { h: 'अगले ' + days + ' दिन' }, { cols: [250, 230, 130, 250, 220], rows: [['दिन', 'चंद्र राशि', 'भाव', 'तारा', 'फल']].concat(rows.map(function (r) { return r.map(function (v) { return v.replace(/^[^ऀ-ॿ0-9]+/, ''); }); })) }, { p: DISC });
       var holder = el('div'); gOut.appendChild(holder);
-      O.fontsReady().then(function () { O.exportBar(holder, O.docPages('गोचर फल', blocks), 'gochar', true); });
+      O.fontsReady().then(function () { O.exportBar(holder, O.docPages('गोचर फल', blocks), 'gochar'); });
       var sh = el('button', 'b', 'WhatsApp पर टेक्स्ट'); sh.type = 'button'; gOut.appendChild(sh);
       sh.addEventListener('click', function () { shareText(gochTextLines(p, G, ms)); });
     } catch (e) { gErr.textContent = 'गोचर नहीं बन पाया। ऐप दोबारा खोलकर कोशिश करें।'; }
@@ -292,7 +292,7 @@
       [[a, R.mb], [b, R.mg]].forEach(function (x) { blocks.push({ p: x[0].name + ': लग्न से ' + (x[1].lagna ? 'मांगलिक' : 'नहीं') + ', चंद्र से ' + (x[1].chandra ? 'मांगलिक' : 'नहीं') }); });
       blocks.push({ p: DISC });
       var holder = el('div'); mOut.appendChild(holder);
-      O.fontsReady().then(function () { O.exportBar(holder, O.docPages('कुंडली मिलान', blocks), 'kundali-milan', true); });
+      O.fontsReady().then(function () { O.exportBar(holder, O.docPages('कुंडली मिलान', blocks), 'kundali-milan'); });
       var sh = el('button', 'b', 'WhatsApp पर टेक्स्ट'); sh.type = 'button'; mOut.appendChild(sh);
       sh.addEventListener('click', function () {
         shareText(['💞 कुंडली मिलान', a.name + ' (वर) + ' + b.name + ' (वधू)', R.total + ' / 36 गुण · ' + R.verdict, ''].concat(R.rows.map(function (x) { return x[0] + ': ' + x[1] + '/' + x[2]; })).concat(['', DISC, 'जैन पंचांग']).join('\n'));

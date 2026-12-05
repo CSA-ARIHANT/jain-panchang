@@ -200,7 +200,10 @@
   }
   function drawWish(cv) {
     var w = WISH[wish.g];
-    window.PJ_drawWish(cv, { title: w[0], body: wish.msg, banner: w[2], foot: w[3], name: wish.name, theme: wish.th });
+    var base = document.createElement('canvas');
+    window.PJ_drawWish(base, { title: w[0], body: wish.msg, banner: w[2], foot: w[3], name: wish.name, theme: wish.th });
+    var out = window.PJ_stamp ? window.PJ_stamp(base) : base;
+    cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0);
   }
   function buildWish() {
     var box = $('p-wish'); clear(box);
@@ -238,16 +241,17 @@
     sh.addEventListener('click', function () {
       getBlob(function (b) {
         var f = new File([b], 'kshamapana.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: WISH[wish.g][0] + ' 🙏' }).catch(function () {});
+        if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: WISH[wish.g][0] + ' 🙏\nhttps://csa-arihant.github.io/jain-panchang/' }).catch(function () {});
         else dl.click();
       });
     });
     paintThemes(); redraw();
+    if (!window.PJ_stamp) window.addEventListener('load', redraw);
   }
 
   /* ---------- अपडेट पॉपअप ---------- */
   /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
-  var APP_VERSION = '3.2';
+  var APP_VERSION = '3.3';
   var updShown = false;
   function showUpdate(worker) {
     if (updShown) return; updShown = true;
