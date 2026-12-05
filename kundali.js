@@ -1,5 +1,5 @@
 /* जन्म कुंडली, सामान्य फलादेश, PDF और जैन पंचांग का QR / लिंक
-   "जैन जन्म-तिथि" पेज (p-bday) पर जुड़ता है। सारी गणना फ़ोन में ही होती है, कोई सर्वर या SQL नहीं। */
+   "जैन जन्म-तिथि" पेज (p-bday) पर जुड़ता है। सारी गणना फ़ोन में ही होती है, कोई सर्वर नहीं। */
 (function () {
   'use strict';
   var P = window.PJ, host = document.getElementById('p-bday');
@@ -105,6 +105,14 @@
       karana: P.karanaName(Math.floor(el_ / 6) % 60),
       vara: P.VARA[new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay()]
     };
+  }
+  /* किसी भी क्षण पर ग्रहों की निरयन स्थिति (गोचर के लिए) */
+  function positions(ms) {
+    var jd = P.jdFromMs(ms), ay = P.ayanamsa(jd), T = (jd - 2451545) / 36525;
+    var lon = { su: P.sunLon(jd), mo: P.moonLon(jd), ma: geoLon('ma', jd), me: geoLon('me', jd), ju: geoLon('ju', jd), ve: geoLon('ve', jd), sa: geoLon('sa', jd), ra: norm(125.04452 - 1934.136261 * T) };
+    lon.ke = norm(lon.ra + 180);
+    Object.keys(lon).forEach(function (k) { lon[k] = norm(lon[k] - ay); });
+    return lon;
   }
   function rashi(l) { return Math.floor(l / 30) % 12; }
   function navamsa(l) { return Math.floor(l / (30 / 9)) % 12; }
@@ -409,4 +417,6 @@
     if (navigator.share) navigator.share({ title: 'जैन पंचांग', text: text, url: APP_URL }).catch(function () {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + APP_URL), '_blank');
   });
+  /* गोचर और कुंडली-मिलान (gochar.js) के लिए */
+  P.kd = { compute: compute, positions: positions, GR: GR, LORD: LORD };
 })();
