@@ -2177,7 +2177,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     function one(t) { var a = t.split(' · '); return a[0] + (a.length > 1 ? ' (+' + (a.length - 1) + ' और)' : ''); }
     var kal = kalFor(sel.y, sel.m, sel.d);
     var hasK = (M_KAL[key3(sel.y, sel.m, sel.d)] || []).length;
-    if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), hasK ? 'कल्याणक के दिन सामायिक, प्रतिक्रमण और जाप की भावना भाएँ' : 'दर्शन, पूजा और जाप का दिन']);
+    if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), hasK ? 'कल्याणक के दिन सामायिक, प्रतिक्रमण और जाप की भावना भाएँ' : 'सामायिक / प्रतिक्रमण / महामंत्र जाप का दिन']);
     if (isToday) {
       var nx = ymd(sel.y, sel.m, sel.d + 1), kn = kalFor(nx.y, nx.m, nx.d);
       if (kn) rows.push(['📅', 'कल ' + one(kn), (M_KAL[key3(nx.y, nx.m, nx.d)] || []).length ? 'पहले से तैयारी रखें; कल सामायिक, प्रतिक्रमण और जाप की भावना रखें' : 'पहले से तैयारी रखें']);

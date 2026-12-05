@@ -72,7 +72,7 @@
 
   /* ---------- 4. तप डायरी ---------- */
   var TAPS = [['upvas', 'उपवास'], ['ayambil', 'आयंबिल'], ['ekasana', 'एकासना'], ['biyasana', 'बियासना'], ['navkarshi', 'नवकारशी'],
-    ['chauvihar', 'चौविहार'], ['samayik', 'सामायिक'], ['pratikraman', 'प्रतिक्रमण'], ['pooja', 'पूजा / दर्शन'], ['swadhyay', 'स्वाध्याय']];
+    ['chauvihar', 'चौविहार'], ['samayik', 'सामायिक'], ['pratikraman', 'प्रतिक्रमण'], ['jaap', 'महामंत्र जाप'], ['swadhyay', 'स्वाध्याय']];
   var tapLog = lsGet('pjTap', {});
   var tapView = null;
   function buildTap() {
@@ -251,7 +251,7 @@
 
   /* ---------- अपडेट पॉपअप ---------- */
   /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
-  var APP_VERSION = '3.3';
+  var APP_VERSION = '3.4';
   var updShown = false;
   function showUpdate(worker) {
     if (updShown) return; updShown = true;
