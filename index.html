@@ -704,6 +704,28 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .fab-wrap{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .home-grid .ver{order:8}
 .fab-tip{display:none}
+/* चमकदार किनारे और उजले रंग (3.8) */
+:root[data-theme="dark"]{
+  --bg:#5B21B6; --ink:#FFFFFF; --muted:#F6EEFF; --hero-dim:#F6EEFF; --accent:#FFE45C; --accent-deep:#FFEB7A; --gold:#FFD93D;
+  --surface:rgba(139,60,220,.85); --g-bg:rgba(147,62,226,.70); --g-bg2:rgba(255,255,255,.16); --line:rgba(255,255,255,.42);
+  --card-ln:#FF9DF0; --g-bd:#FF9DF0; --band1:#D946EF; --band2:#7C3AED; --band-ink:#FFFFFF;
+  --g-sh:0 0 6px #FF7BEA,0 0 18px rgba(255,92,225,.65),0 8px 20px rgba(30,0,80,.35);
+  --hero-day:linear-gradient(165deg,#9D4EDD,#6D28D9); --frame-bg:linear-gradient(180deg,#8B2FD6,#5B21B6);
+  --page-bg:radial-gradient(420px 300px at 0% 0%,rgba(74,222,128,.35),transparent 70%),radial-gradient(460px 340px at 100% 8%,rgba(255,110,220,.60),transparent 70%),radial-gradient(600px 380px at 50% 105%,rgba(255,150,225,.60),transparent 70%),linear-gradient(180deg,#7C3AED,#5B21B6 55%,#8B2FC9);
+}
+:root[data-theme="dark"] :is(.card,.hero,.tabs,.more-grid,.note,.special,.nak,.act,.mod,.ev-row,.vpill,.rows li,.datepick,.datebar button.step,#todayBtn,.place-sel,.gps-btn,.theme-btn,.seg,.fb-form input,.fb-form textarea,.jaap-stats div,input,select,textarea){
+  border:1.5px solid #FF9DF0 !important;
+  box-shadow:0 0 5px #FF7BEA,0 0 12px rgba(255,92,225,.55),inset 0 0 8px rgba(255,157,240,.28) !important;
+}
+:root[data-theme="dark"] .rows li{margin-bottom:9px}
+:root[data-theme="dark"] :is(.rows li.now,.rows li.next,.tithi-frame):not(#_x):not(#_y){border:2px solid #FFD93D !important;box-shadow:0 0 8px #FFD93D,0 0 18px rgba(255,217,61,.6),inset 0 0 10px rgba(255,217,61,.3) !important}
+:root[data-theme="dark"] .tabs{background:#5B1FB0}
+:root[data-theme="dark"] .more-grid{background:#5B1FB0}
+:root[data-theme="dark"] .tabs button,:root[data-theme="dark"] .more-grid button{border:1px solid rgba(255,157,240,.6);color:#FFFFFF}
+:root[data-theme="dark"] .tabs button[aria-selected="true"],:root[data-theme="dark"] .more-grid button[aria-selected="true"]{background:linear-gradient(160deg,#FFE45C,#FFB020);color:#3B0764;border-color:#FFF3B0;box-shadow:0 0 8px #FFD93D,0 0 18px rgba(255,217,61,.75)}
+:root[data-theme="dark"] .chip.good{background:#16A34A;color:#fff}
+:root[data-theme="dark"] .chip.bad{background:#DC2626;color:#fff}
+:root[data-theme="dark"] .chip.mid{background:#FACC15;color:#3B2600}
 </style>
 <header class="top">
     <div class="brand-wrap">
