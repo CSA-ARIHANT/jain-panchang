@@ -2179,7 +2179,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), hasK ? 'कल्याणक के दिन सामायिक, प्रतिक्रमण और जाप की भावना भाएँ' : 'सामायिक / प्रतिक्रमण / महामंत्र जाप का दिन']);
     if (isToday) {
       var nx = ymd(sel.y, sel.m, sel.d + 1), kn = kalFor(nx.y, nx.m, nx.d);
-      if (kn) rows.push(['📅', 'कल ' + one(kn), (M_KAL[key3(nx.y, nx.m, nx.d)] || []).length ? 'पहले से तैयारी रखें; कल सामायिक, प्रतिक्रमण और जाप की भावना रखें' : 'पहले से तैयारी रखें']);
+      if (kn) rows.push(['📅', 'कल ' + one(kn), (M_KAL[key3(nx.y, nx.m, nx.d)] || []).length ? 'कल सामायिक, प्रतिक्रमण और जाप की भावना भाएँ' : 'सामायिक की भावना भाएँ']);
     }
     if (n === 2 || n === 5 || n === 8 || n === 11 || n === 14 || n === 15 || n === 30)
       rows.push(['🥬', 'आज ' + D.tithi.name + ' है', 'हरी सब्ज़ी (लीलोत्तरी) का त्याग करें']);

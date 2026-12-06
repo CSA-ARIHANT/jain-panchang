@@ -68,6 +68,27 @@
     '.ver{text-align:center;color:var(--muted);font-size:.8rem;margin:6px 0 90px}';
   var st = el('style'); st.id = 'features-css'; st.textContent = css; document.head.appendChild(st);
 
+  /* ---------- अक्षर का आकार (बुज़ुर्गों के लिए): सामान्य → बड़ा → बहुत बड़ा ---------- */
+  (function () {
+    var th = $('themeBtn'); if (!th) return;
+    var fs = el('style');
+    fs.textContent = 'html.fs1{font-size:112.5%}html.fs2{font-size:127%}html.fs1 body,html.fs2 body{font-size:1rem;overflow-wrap:anywhere}' +
+      /* ऊपर के टैब एक पंक्ति में रहें */
+      'html.fs1 .tabs button,html.fs2 .tabs button{font-size:11px;overflow-wrap:normal}html.fs1 .tabs .ti,html.fs2 .tabs .ti{font-size:22px}' +
+      '@media (max-width:430px){.top .temple{display:none}}html.fs1 .theme-btn,html.fs2 .theme-btn{width:44px;height:44px}.fs-btn{font-weight:700;font-size:17px!important}';
+    document.head.appendChild(fs);
+    var NAMES = ['सामान्य', 'बड़ा', 'बहुत बड़ा'], cur = Math.max(0, Math.min(2, +lsGet('pjFont', 0) || 0));
+    var b = el('button', 'theme-btn fs-btn', 'अ+'); b.type = 'button';
+    th.parentNode.insertBefore(b, th);
+    function set() {
+      var r = document.documentElement.classList; r.toggle('fs1', cur === 1); r.toggle('fs2', cur === 2);
+      b.textContent = cur === 2 ? 'अ−' : 'अ+';
+      b.setAttribute('aria-label', 'अक्षर का आकार: ' + NAMES[cur] + '। बदलने के लिए दबाएँ'); b.title = b.getAttribute('aria-label');
+    }
+    b.addEventListener('click', function () { cur = (cur + 1) % 3; lsSet('pjFont', cur); set(); });
+    set();
+  })();
+
   /* ---------- 4. तप डायरी ---------- */
   var TAPS = [['upvas', 'उपवास'], ['ayambil', 'आयंबिल'], ['ekasana', 'एकासना'], ['biyasana', 'बियासना'], ['navkarshi', 'नवकारशी'],
     ['chauvihar', 'चौविहार'], ['samayik', 'सामायिक'], ['pratikraman', 'प्रतिक्रमण'], ['jaap', 'महामंत्र जाप'], ['swadhyay', 'स्वाध्याय']];
@@ -177,7 +198,7 @@
 
   /* ---------- अपडेट पॉपअप ---------- */
   /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
-  var APP_VERSION = '3.5';
+  var APP_VERSION = '3.6';
   var updShown = false;
   function showUpdate(worker) {
     if (updShown) return; updShown = true;
