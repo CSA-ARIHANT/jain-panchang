@@ -727,6 +727,10 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 :root[data-theme="light"] .chip.good{background:#16A34A;color:#fff}
 :root[data-theme="light"] .chip.bad{background:#DC2626;color:#fff}
 :root[data-theme="light"] .chip.mid{background:#FACC15;color:#3B2600}
+/* विज़िटर पिल: फ्लेक्स की जगह इनलाइन, ताकि ":" और गिनती टूटे नहीं (4.0) */
+.vpill{display:block !important;text-align:center;white-space:nowrap;line-height:32px;font-size:.9rem;padding:6px 8px !important}
+.vpill .vdot{display:inline-block;vertical-align:middle;margin-right:6px}
+.visitors{flex-wrap:nowrap}.vpill{flex:1 1 0;min-width:0}
 </style>
 <header class="top">
     <div class="brand-wrap">
