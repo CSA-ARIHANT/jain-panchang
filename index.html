@@ -2,6 +2,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>जैन पंचांग</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('panchangTheme3');}catch(e){}if(t!=='dark'&&t!=='light')t='light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="copyright" content="© 2026 Surendra Kumar Chordia. All rights reserved.">
+<!-- © 2026 सुरेन्द्र कुमार चोरड़िया (Surendra Kumar Chordia), जैन पंचांग. सर्वाधिकार सुरक्षित / All rights reserved. बिना लिखित अनुमति कॉपी या पुनः प्रकाशन वर्जित। See LICENSE. -->
 <meta name="theme-color" content="#E6E1FF">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1066,7 +1068,9 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
     </div>
   </section>
 
-  <section class="card" aria-labelledby="dpvMuTitle">
+  <section class="card" id="dpvAuto" aria-labelledby="dpvAutoTitle"><h2 id="dpvAutoTitle">दीपावली की तारीखें</h2><p class="sub" id="dpvAutoSub"></p><ul class="mt" id="dpvAutoList"></ul><p class="sub" id="dpvAutoNote"></p></section>
+
+  <section class="card" id="dpvMu2026" aria-labelledby="dpvMuTitle">
     <h2 id="dpvMuTitle">श्री महालक्ष्मी पूजन मुहूर्त 2026</h2>
     <p class="sub">सूर्योदय 6.39 IST, सूर्यास्त 6.04 IST (जोधपुर समयानुसार)।</p>
 
@@ -2182,8 +2186,21 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     'आज यह संकल्प लें कि किसी का दिल न दुखे।',
     'मिच्छामि दुक्कडं: जाने-अनजाने हुई भूल की क्षमा माँगें।'
   ];
+  /* दीपावली की तारीख़ें हर साल अपने-आप: प्रदोष (सूर्यास्त के ~1 घंटे बाद) में जो तिथि हो, उसी से */
+  function tnAt(ms) { return Math.floor(elong(jdFromMs(ms)) / 12) % 30; }
+  function diwaliDates(Y) {
+    var out = { dhan: null, diwali: null, nutan: null }, d, x, r, n = 0;
+    function at(k) { var z = ymd(Y, 10, 17 + k), q = sunriseSet(z.y, z.m, z.d); return { day: z, tp: tnAt(q.set + 60 * 60000), t0: tnAt(q.rise) }; }
+    for (d = 0; d < 30 && !out.diwali; d++) { x = at(d); if (x.tp === 29) { out.diwali = x.day; n = d; } }
+    if (!out.diwali) return out;
+    out.dhan = at(n - 2).day;
+    for (d = n - 3; d < n; d++) { x = at(d); if (x.tp === 27) { out.dhan = x.day; break; } }
+    out.nutan = at(n + 1).day;
+    for (d = n + 1; d <= n + 2; d++) { x = at(d); if (x.t0 === 0) { out.nutan = x.day; break; } }
+    return out;
+  }
   window.PJ = {
-    PAKKHI: PAKKHI, PK_NAME: PK_NAME, MONTHS: MONTHS,
+    diwaliDates: diwaliDates, PAKKHI: PAKKHI, PK_NAME: PK_NAME, MONTHS: MONTHS,
     panchangDay: panchangDay, computeDay: computeDay, ymd: ymd,
     /* जन्म कुंडली (kundali.js) के लिए */
     CITIES: CITIES, RASHI: RASHI, NAK: NAK, YOGA: YOGA, VARA: VARA,
@@ -2211,6 +2228,27 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     };
   };
   function prClock(ms) { return timeHtml(ms).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+  /* दीपावली की तारीखें अपने-आप; 2026 का हाथ से लिखा मुहूर्त सिर्फ़ 2026 की दीपावली तक खुला दिखे */
+  var DPV_MU_YEAR = 2026;
+  function renderDiwali() {
+    var t = panchangDay(Date.now()), Y = t.y, dd = diwaliDates(Y), last, el = $('dpvAutoList'), mu = $('dpvMu2026');
+    if (!el || !dd.diwali) return;
+    last = Date.UTC(dd.nutan.y, dd.nutan.m - 1, dd.nutan.d);
+    if (Date.UTC(t.y, t.m - 1, t.d) > last) { Y = t.y + 1; dd = diwaliDates(Y); }
+    function row(name, x) {
+      var D = computeDay(x.y, x.m, x.d);
+      return '<li><span>' + name + '<small>' + D.jain.purn + '</small></span><b>' + x.d + ' ' + MONTHS[x.m - 1] + ' ' + x.y + ', ' + VARA[D.wd] + '</b></li>';
+    }
+    $('dpvAutoTitle').textContent = 'दीपावली ' + Y + ' की तारीखें';
+    $('dpvAutoSub').textContent = 'तारीख़ें ऐप अपने-आप निकालता है (प्रदोष काल की तिथि के अनुसार)।';
+    el.innerHTML = row('धनत्रयोदशी (धनतेरस)', dd.dhan) + row('दीपावली · श्री महालक्ष्मी पूजन · प्रभु महावीर निर्वाण', dd.diwali) + row('नूतन वर्ष (कार्तिक सुद १)', dd.nutan);
+    $('dpvAutoNote').textContent = Y === DPV_MU_YEAR ? '' : 'लग्न के अनुसार पूजन मुहूर्त के समय ' + Y + ' की छपी सूची मिलने पर यहाँ जोड़े जाएँगे। तब तक तारीख़ के अनुसार स्थानीय पंडित / पंचांग से समय की पुष्टि करें।';
+    if (mu && Y !== DPV_MU_YEAR && !mu.parentNode.matches('details')) {
+      var dt = document.createElement('details'), sm = document.createElement('summary');
+      sm.textContent = 'पिछले वर्ष (' + DPV_MU_YEAR + ') की पूजन मुहूर्त सूची'; sm.style.cssText = 'cursor:pointer;font-weight:600;padding:10px 4px';
+      mu.parentNode.insertBefore(dt, mu); dt.appendChild(sm); dt.appendChild(mu);
+    }
+  }
   function render() {
     var now = Date.now(), today = panchangDay(now);
     var sel = manualSel || today;
@@ -2411,6 +2449,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     MODCTX = { D: D, NG: NG, sel: sel, isToday: isToday, now: now };
     renderMods();
     renderEvents();
+    try { renderDiwali(); } catch (e) {}
     snapAll(false);
     if (!FESTX && !festTimer) festTimer = setTimeout(function () { try { loadFest(); } catch (e) {} }, 60);
   }

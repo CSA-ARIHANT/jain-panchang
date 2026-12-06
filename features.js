@@ -198,7 +198,7 @@
 
   /* ---------- अपडेट पॉपअप ---------- */
   /* हर नए संस्करण पर: sw.js में CACHE का नाम बदलें और version.json में संस्करण व "नया क्या है" लिखें। */
-  var APP_VERSION = '3.9.1';
+  var APP_VERSION = '4.0';
   var updShown = false;
   function showUpdate(worker) {
     if (updShown) return; updShown = true;
@@ -243,7 +243,7 @@
   window.addEventListener('load', function () { setTimeout(watchUpdates, 1500); });
   (function () {
     var vb = $('visitorBox'); if (!vb || document.querySelector('.ver')) return;
-    var p = el('p', 'ver', 'संस्करण ' + APP_VERSION); vb.parentNode.insertBefore(p, vb.nextSibling);
+    var p = el('p', 'ver', 'संस्करण ' + APP_VERSION + ' · © 2026 सुरेन्द्र कुमार चोरड़िया · सर्वाधिकार सुरक्षित'); vb.parentNode.insertBefore(p, vb.nextSibling);
   })();
 
   /* ---------- सब जोड़ना ---------- */
