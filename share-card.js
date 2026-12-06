@@ -323,6 +323,18 @@
         footerBlock(d)
       ].filter(Boolean);
 
+      var qr = new Image();
+      var qrReady = new Promise(function (ok) { qr.onload = qr.onerror = ok; qr.src = 'jain-panchang-qr.png'; });
+      return qrReady.then(function () {
+      blocks.splice(Math.ceil((blocks.length - 1) / 2), 0, { h: 250, draw: function (ctx, y) {
+        glass(ctx, M, y, CW, 250, 36, false);
+        if (qr.naturalWidth) { ctx.fillStyle = '#fff'; ctx.fillRect(M + 24, y + 20, 210, 210); ctx.imageSmoothingEnabled = false; ctx.drawImage(qr, M + 29, y + 25, 200, 200); ctx.imageSmoothingEnabled = true; }
+        var x = M + 262, mw = CW - 290, u = (d.url || location.origin).replace(/^https?:\/\//, '');
+        ctx.textAlign = 'left'; ctx.fillStyle = INK;
+        fit(ctx, 'QR स्कैन करें · जैन पंचांग खोलें', 700, 38, mw); ctx.fillText('QR स्कैन करें · जैन पंचांग खोलें', x, y + 108);
+        fit(ctx, u, 600, 30, mw); ctx.fillText(u, x, y + 166);
+      } });
+
       var H = M * 2 + (blocks.length - 1) * GAP;
       blocks.forEach(function (b) { H += b.h; });
 
@@ -334,8 +346,8 @@
       var y = M;
       blocks.forEach(function (b) { b.draw(ctx, y); y += b.h + GAP; });
 
-      var out = window.PJ_stamp ? window.PJ_stamp(c) : c;
-      return new Promise(function (res) { out.toBlob(res, 'image/png'); });
+      return new Promise(function (res) { c.toBlob(res, 'image/png'); });
+      });
     });
   }
 

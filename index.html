@@ -1,8 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>जैन पंचांग</title>
-<script>(function(){var t=null;try{t=localStorage.getItem('panchangTheme');}catch(e){}if(t!=='dark'&&t!=='light')t='light';document.documentElement.setAttribute('data-theme',t);})();</script>
-<meta name="theme-color" content="#7A50E2">
+<script>(function(){var t=null;try{t=localStorage.getItem('panchangTheme2');}catch(e){}if(t!=='dark'&&t!=='light')t='dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="theme-color" content="#3B1578">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -684,7 +684,28 @@ img, svg, input, select, textarea { max-width: 100%; }
 .install-btn[hidden] { display: none; }
 .install-tip { font-size: .85rem; color: var(--muted); margin: 6px 4px 0; }
 </style>
-  <header class="top">
+  <style id="purple-glow">
+:root[data-theme="dark"] {
+  --bg:#2A0F5C; --ink:#FFFFFF; --muted:#E2D4FF; --accent:#FFD76A; --accent-ink:#2A0F5C; --accent-deep:#FFE08A; --gold:#FFD76A;
+  --surface:rgba(98,50,170,.72); --g-bg:rgba(112,60,184,.50); --g-bg2:rgba(255,255,255,.09); --g-bd:rgba(255,190,240,.65);
+  --card-ln:rgba(255,184,236,.55); --line:rgba(255,215,245,.24); --band1:rgba(150,80,220,.55); --band2:rgba(96,44,170,.55); --band-ink:#FFE08A;
+  --g-sh:0 0 14px rgba(232,120,255,.35),0 10px 26px rgba(10,0,40,.45);
+  --hero-day:linear-gradient(165deg,rgba(128,68,200,.85),rgba(72,28,140,.92)); --frame-bg:linear-gradient(180deg,#5B249E,#3C1578);
+  --title-grad:linear-gradient(180deg,#FFF3C4,#FFC94D);
+  --page-bg:radial-gradient(420px 300px at 0% 0%,rgba(110,190,90,.30),transparent 70%),radial-gradient(420px 300px at 100% 8%,rgba(255,140,220,.35),transparent 70%),radial-gradient(600px 360px at 50% 105%,rgba(255,150,225,.38),transparent 70%),linear-gradient(180deg,#4A1C8C,#2E0F66 55%,#4B2287);
+}
+.card,.hero{border-width:1.5px}
+body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(720px,calc(100% - 12px));z-index:70;margin:0}
+:root[data-theme="dark"] .tabs{background:rgba(70,26,136,.94)}
+:root[data-theme="dark"] .tabs button[aria-selected="true"],:root[data-theme="dark"] .more-grid button[aria-selected="true"]{background:linear-gradient(160deg,#A855F7,#6D28D9);color:#FFE08A}
+.more-grid{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(720px,calc(100% - 12px));max-height:60vh;overflow-y:auto;z-index:71}
+:root[data-theme="dark"] .more-grid{background:rgba(70,26,136,.97)}
+.fab-wrap{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.home-grid .ver{order:8}
+.fab-tip{display:none}
+</style>
+<header class="top">
     <div class="brand-wrap">
       <svg class="emblem" viewBox="0 0 64 64" role="img" aria-label="जैन प्रतीक"><use href="#jainhand"></use></svg>
       <div class="brand-txt">
@@ -765,13 +786,6 @@ img, svg, input, select, textarea { max-width: 100%; }
       <button type="button" class="act" data-scroll="calcard"><span class="ai">🗓️</span><span>मासिक कैलेंडर</span></button>
       <button type="button" class="act" id="shareBtn"><span class="ai">📤</span><span>पंचांग शेयर करें</span></button>
     </div>
-  </section>
-
-  <section class="card prerna" id="prernaCard" aria-labelledby="prTitle">
-    <div class="pr-head"><h2 id="prTitle">🪷 आज की प्रेरणा</h2></div>
-    <ul class="pr-list" id="prList"></ul>
-    <div class="pr-suv"><small>💬 आज का सुविचार</small><p id="prSuv"></p></div>
-    <button type="button" class="pr-share" id="prShare">📤 WhatsApp पर शेयर करें</button>
   </section>
 
   <section class="card" id="evCard" aria-labelledby="evTitle">
@@ -1868,7 +1882,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     if (tb) tb.addEventListener('click', function () {
       var n = cur() === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', n);
-      try { localStorage.setItem('panchangTheme', n); } catch (x) {}
+      try { localStorage.setItem('panchangTheme2', n); } catch (x) {}
       paint();
     });
   })();
@@ -2169,57 +2183,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       pakkhi: pk ? pk.r[4] + ' ' + MONTHS[pk.r[3] - 1] + (pk.df === 0 ? ' (इसी दिन)' : ' (' + pk.df + ' दिन बाद)') : ''
     };
   };
-  var prText = '';
   function prClock(ms) { return timeHtml(ms).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
-  function renderPrerna(D, sel, isToday, now) {
-    var rows = [], n = D.tn < 15 ? D.tn + 1 : (D.tn === 29 ? 30 : D.tn - 14), base = Date.UTC(sel.y, sel.m - 1, sel.d), i;
-    function one(t) { var a = t.split(' · '); return a[0] + (a.length > 1 ? ' (+' + (a.length - 1) + ' और)' : ''); }
-    var kal = kalFor(sel.y, sel.m, sel.d);
-    var hasK = (M_KAL[key3(sel.y, sel.m, sel.d)] || []).length;
-    if (kal) rows.push(['🙏', (isToday ? 'आज ' : '') + one(kal), hasK ? 'कल्याणक के दिन सामायिक, प्रतिक्रमण और जाप की भावना भाएँ' : 'सामायिक / प्रतिक्रमण / महामंत्र जाप का दिन']);
-    if (isToday) {
-      var nx = ymd(sel.y, sel.m, sel.d + 1), kn = kalFor(nx.y, nx.m, nx.d);
-      if (kn) rows.push(['📅', 'कल ' + one(kn), (M_KAL[key3(nx.y, nx.m, nx.d)] || []).length ? 'कल सामायिक, प्रतिक्रमण और जाप की भावना भाएँ' : 'सामायिक की भावना भाएँ']);
-    }
-    if (n === 2 || n === 5 || n === 8 || n === 11 || n === 14 || n === 15 || n === 30)
-      rows.push(['🥬', 'आज ' + D.tithi.name + ' है', 'हरी सब्ज़ी (लीलोत्तरी) का त्याग करें']);
-    var pk = null;
-    PAKKHI.forEach(function (r) {
-      var df = Math.round((Date.UTC(r[2], r[3] - 1, r[4]) - base) / 864e5);
-      if (df >= 0 && df <= 2 && (!pk || df < pk.df)) pk = { df: df, r: r };   /* प्रेरणा में पक्खी की याद सिर्फ़ 2 दिन पहले से */
-    });
-    if (pk) rows.push(['🪷', pk.df === 0 ? 'आज पक्खी है' : pk.df === 1 ? 'कल पक्खी है' : 'परसों पक्खी है',
-      (pk.r[0] + ' ' + (pk.r[6] || PK_NAME[pk.r[1]])) + ' · पक्खी प्रतिक्रमण की तैयारी रखें']);
-    var nkr = D.rise + 48 * 60000;
-    if (!isToday) {
-      rows.push(['🌅', 'नवकारशी ' + prClock(nkr), 'सूर्योदय के 48 मिनट बाद']);
-      rows.push(['🌇', 'चौविहार: भोजन सूर्यास्त से पहले', 'सूर्यास्त ' + prClock(D.set)]);
-    } else if (now < nkr) {
-      rows.push(['🌅', 'आज नवकारशी ' + prClock(nkr), 'सूर्योदय ' + prClock(D.rise)]);
-    } else if (now < D.set) {
-      rows.push(['🌇', 'चौविहार: भोजन सूर्यास्त से पहले करें', 'आज सूर्यास्त ' + prClock(D.set)]);
-    } else {
-      rows.push(['📿', 'सोने से पूर्व पाँच नवकार सूत्र का जाप करें', 'शांत मन से दिन का समापन करें']);
-    }
-    var suv = PR_SUV[Math.floor(base / 864e5) % PR_SUV.length];
-    $('prTitle').textContent = '🪷 ' + (isToday ? 'आज' : sel.d + ' ' + MONTHS[sel.m - 1]) + ' की प्रेरणा';
-    var ul = $('prList'); ul.textContent = '';
-    rows.forEach(function (r) {
-      var li = document.createElement('li'), ic = document.createElement('span'), bx = document.createElement('span'), t = document.createElement('span'), d = document.createElement('span');
-      ic.className = 'pr-ic'; ic.textContent = r[0]; t.className = 'pr-t'; t.textContent = r[1]; d.className = 'pr-d'; d.textContent = r[2];
-      bx.appendChild(t); bx.appendChild(d); li.appendChild(ic); li.appendChild(bx); ul.appendChild(li);
-    });
-    $('prSuv').textContent = suv;
-    prText = '🪷 ' + (isToday ? 'आज' : sel.d + ' ' + MONTHS[sel.m - 1]) + ' की प्रेरणा\n\n' +
-      rows.map(function (r) { return r[0] + ' ' + r[1] + ' (' + r[2] + ')'; }).join('\n') +
-      '\n\n💬 ' + suv + '\n\n🙏 जैन पंचांग: ' + location.origin + location.pathname;
-  }
-  $('prShare').addEventListener('click', function () {
-    if (!prText) return;
-    if (navigator.share) { navigator.share({ text: prText }).catch(function () {}); }
-    else window.open('https://wa.me/?text=' + encodeURIComponent(prText), '_blank');
-  });
-
   function render() {
     var now = Date.now(), today = panchangDay(now);
     var sel = manualSel || today;
@@ -2268,7 +2232,6 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       else if (now < D.rise) { ns = sunriseSet(sel.y, sel.m, sel.d - 1).set; ne = D.rise; night = true; nt = (now - ns) / (ne - ns); }
     }
     hero.className = 'hero' + (night ? ' night' : '');
-    renderPrerna(D, sel, isToday, now);
     if (isToday) greetOnce(now >= D.set || now < D.rise - 96 * 60000, sel); /* रात = सूर्यास्त के बाद, या ब्रह्म मुहूर्त (सूर्योदय से 96 मिनट पहले) से पहले */
     if (night) {
       $('lblL').textContent = 'सूर्यास्त'; $('riseTxt').innerHTML = timeHtml(ns);

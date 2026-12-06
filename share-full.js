@@ -33,7 +33,6 @@
     out.push(['🕉️ मुहूर्त', D.muh.map(function (m) { return m.name + ': ' + range(m); })]);
     if (x.pakkhi) out.push(['📅 अगली पक्खी', [x.pakkhi]]);
     if (x.upcoming.length) out.push(['🌼 आगामी कल्याणक / पर्व', x.upcoming]);
-    out.push(['✨ प्रेरणा', x.prerna]);
     return out;
   }
   function asText(d) {
@@ -67,8 +66,9 @@
       c.font = '700 68px ' + F; c.fillText('जैन पंचांग', W / 2, 92);
       c.font = '400 38px ' + F; c.fillText('जय जिनेन्द्र · ' + d.city, W / 2, 148);
       c.font = '700 40px ' + F; c.fillText(d.date, W / 2, 202);
-      var y = 230;
-      cards.forEach(function (k) {
+      var y = 230, mid = Math.ceil(cards.length / 2), qy = 0;
+      cards.forEach(function (k, idx) {
+        if (idx === mid) { qy = y; y += 402; }
         c.fillStyle = '#fff'; c.beginPath();
         if (c.roundRect) c.roundRect(40, y, W - 80, k.h, 28); else c.rect(40, y, W - 80, k.h);
         c.fill();
@@ -79,9 +79,10 @@
         y += k.h + 18;
       });
       c.textAlign = 'center';
-      if (a[0]) { c.imageSmoothingEnabled = false; c.drawImage(a[0], W / 2 - 130, y + 20, 260, 260); }
-      c.fillStyle = '#251A45'; c.font = '700 36px ' + F; c.fillText('QR स्कैन करें · ऐप में जन्म कुंडली बनाएँ', W / 2, y + 335);
-      c.fillStyle = '#5B34B8'; c.font = '400 32px ' + F; c.fillText(URL_APP, W / 2, y + 385);
+      c.fillStyle = '#fff'; c.fillRect(40, qy, W - 80, 384);
+      if (a[0]) { c.imageSmoothingEnabled = false; c.drawImage(a[0], W / 2 - 130, qy + 12, 260, 260); }
+      c.fillStyle = '#251A45'; c.font = '700 36px ' + F; c.fillText('QR स्कैन करें · ऐप में जन्म कुंडली बनाएँ', W / 2, qy + 320);
+      c.fillStyle = '#5B34B8'; c.font = '400 32px ' + F; c.fillText(URL_APP, W / 2, qy + 362);
       return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
     });
   }
