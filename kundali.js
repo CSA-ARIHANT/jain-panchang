@@ -241,35 +241,18 @@
     c.fillStyle = ACC; c.font = '700 ' + Math.round(fh * .14) + 'px ' + F; c.fillText(APP_URL, tx, top + fh * .7, w - tx - 20);
     c.restore();
   }
-  /* QR पट्टी पन्ने के बीच में: बीच के पास सबसे खाली पंक्ति पर चित्र काटकर पट्टी डालें, ताकि काटकर हटाई न जा सके */
-  function splitRow(src) {
-    var w = src.width, h = src.height, x0 = Math.round(w * .05), cw = w - 2 * x0, from = Math.round(h * .38), to = Math.round(h * .62);
-    var px = src.getContext('2d').getImageData(x0, from, cw, to - from).data, best = Math.round(h / 2), score = Infinity, y, x, i, n, v;
-    for (y = from; y < to; y++) {
-      n = 0; i = (y - from) * cw * 4;
-      for (x = 1; x < cw; x++) { v = i + x * 4; if (Math.abs(px[v] - px[v - 4]) + Math.abs(px[v + 1] - px[v - 3]) + Math.abs(px[v + 2] - px[v - 2]) > 24) n++; }
-      v = n * 10000 + Math.abs(y - h / 2);
-      if (v < score) { score = v; best = y; }
-    }
-    return best;
-  }
-  function insertBand(src, cv, k, fh) {
-    var w = src.width, h = src.height, cut = splitRow(src), top = Math.round(cut * k), c = cv.getContext('2d'), x = (cv.width - w * k) / 2;
-    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
-    c.drawImage(src, 0, 0, w, cut, x, 0, w * k, top);
-    c.drawImage(src, 0, cut, w, h - cut, x, top + fh, w * k, (h - cut) * k);
-    footer(c, cv.width, top, fh); return top;
-  }
+  /* चित्र के नीचे पट्टी जोड़कर नया कैनवास (कार्ड के लिए) */
   function stamp(src) {
     var fh = Math.round(src.width * 0.2), cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height + fh;
-    insertBand(src, cv, 1, fh); return cv;
+    var c = cv.getContext('2d'); c.drawImage(src, 0, 0); footer(c, cv.width, src.height, fh); return cv;
   }
   window.PJ_stamp = stamp;
-  /* A4 पन्ना: आकार वही रहे, इसलिए सामग्री थोड़ी छोटी */
+  /* A4 पन्ना: आकार वही रहे, इसलिए सामग्री थोड़ी छोटी करके नीचे पट्टी */
   function stampPage(src) {
-    var fh = 200, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var top = insertBand(src, cv, (H - fh) / H, fh);
-    cv.pjLink = [top, top + fh]; return cv;
+    var fh = 200, k = (H - fh) / H, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.drawImage(src, (W - W * k) / 2, 0, W * k, H * k); footer(c, W, H - fh, fh);
+    cv.pjLink = [H - fh, H]; return cv;
   }
 
   /* ---------- PDF (हर पन्ना JPEG चित्र; आख़िरी पन्ने का लिंक क्लिक होता है) ---------- */
