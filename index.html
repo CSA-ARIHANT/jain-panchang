@@ -509,6 +509,13 @@ img, svg, input, select, textarea { max-width: 100%; }
 
 
 /* ---- अस्वाध्याय विवरण ---- */
+.lil-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; align-items: stretch; }
+.lil-row .card { padding: 12px !important; min-width: 0; }
+.lil-row h2 { font-size: 1rem; margin: 0 0 6px; line-height: 1.3; }
+.lil-row p { margin: 4px 0; font-size: .9rem; line-height: 1.4; }
+.lil-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.lil-chips span { font-size: .8rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); line-height: 1.3; }
+#asvcard { cursor: pointer; }
 .asv-det { margin: 0; border-top: 1px solid var(--line); }
 .asv-det:first-of-type { border-top: 0; }
 .asv-det > summary { cursor: pointer; padding: 12px 2px; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
@@ -529,7 +536,7 @@ img, svg, input, select, textarea { max-width: 100%; }
 /* ---- layout ---- */
 .home-grid { display: flex; flex-direction: column; gap: 14px; }
 .home-main, .home-side { display: contents; }
-#hero { order: 1; } #calcard { order: 2; } #lilcard { order: 3; } #evCard { order: 4; } #mods { order: 5; } #nowcard { order: 6; } #visitorBox { order: 7; }
+#hero { order: 1; } #calcard { order: 2; } #lilrow { order: 3; } #evCard { order: 4; } #mods { order: 5; } #nowcard { order: 6; } #visitorBox { order: 7; }
 .tabpanel:not(#p-home) { width: 100%; }
 @media (min-width: 980px) {
   .app { max-width: 1180px; }
@@ -813,13 +820,13 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
     </div>
     <div class="card" style="padding:16px;margin-bottom:12px"><h3>आज का समय (सूर्योदय से अगले सूर्योदय तक)</h3><ul class="rows" id="asvList"></ul></div>
     <div class="card" style="padding:16px;margin-bottom:12px">
-      <h3>🕰️ संध्या काल का मतलब</h3>
-      <p class="sub">संध्या = दिन-रात के चार संधि-समय। ऐप हर संध्या के आसपास लगभग 1 मुहूर्त (48 मिनट = 24 मि पहले + 24 मि बाद) लेता है। इस समय आगम का स्वाध्याय/वाचना नहीं करते।</p>
-      <details class="asv-det" open><summary>🌅 सूर्योदय संध्या</summary><div>रात और दिन का संधि-समय। सूर्योदय से लगभग 24 मिनट पहले से 24 मिनट बाद तक।</div></details>
-      <details class="asv-det"><summary>☀️ दोपहर संध्या</summary><div>दिन का ठीक मध्य (मध्याह्न), यानी सूर्योदय और सूर्यास्त के बीच का आधा समय। दिन के पूर्वार्ध और उत्तरार्ध का संधि-समय। यह घड़ी के 12:00 बजे नहीं, आपके शहर के दिनमान के आधे पर निकलता है।</div></details>
-      <details class="asv-det"><summary>🌇 सूर्यास्त संध्या</summary><div>दिन और रात का संधि-समय। सूर्यास्त से लगभग 24 मिनट पहले से 24 मिनट बाद तक।</div></details>
-      <details class="asv-det"><summary>🌙 मध्यरात्रि संध्या</summary><div>रात का मध्य, यानी सूर्यास्त और अगले सूर्योदय के बीच का आधा समय। रात के पूर्वार्ध और उत्तरार्ध का संधि-समय।</div></details>
-      <p class="asv-note">सूची में दिखने वाली "अगला सूर्योदय संध्या" अगले दिन की सूर्योदय संध्या ही है। इन चारों समय में नवकार जाप, स्तवन, ध्यान जैसे कार्य किए जा सकते हैं। नियम सम्प्रदाय अनुसार बदलते हैं, गुरु भगवंत से पुष्टि करें।</p>
+      <h3>🕰️ संधि काल का मतलब</h3>
+      <p class="sub">संधि = दिन-रात के चार मिलन-समय। ऐप हर संधि के आसपास लगभग 1 मुहूर्त (48 मिनट = 24 मि पहले + 24 मि बाद) लेता है। इस समय आगम का स्वाध्याय/वाचना नहीं करते।</p>
+      <details class="asv-det" open><summary>🌅 सूर्योदय संधि</summary><div>रात और दिन का संधि-समय। सूर्योदय से लगभग 24 मिनट पहले से 24 मिनट बाद तक।</div></details>
+      <details class="asv-det"><summary>☀️ दोपहर संधि</summary><div>दिन का ठीक मध्य (मध्याह्न), यानी सूर्योदय और सूर्यास्त के बीच का आधा समय। दिन के पूर्वार्ध और उत्तरार्ध का संधि-समय। यह घड़ी के 12:00 बजे नहीं, आपके शहर के दिनमान के आधे पर निकलता है।</div></details>
+      <details class="asv-det"><summary>🌇 सूर्यास्त संधि</summary><div>दिन और रात का संधि-समय। सूर्यास्त से लगभग 24 मिनट पहले से 24 मिनट बाद तक।</div></details>
+      <details class="asv-det"><summary>🌙 मध्यरात्रि संधि</summary><div>रात का मध्य, यानी सूर्यास्त और अगले सूर्योदय के बीच का आधा समय। रात के पूर्वार्ध और उत्तरार्ध का संधि-समय।</div></details>
+      <p class="asv-note">सूची में दिखने वाली "अगला सूर्योदय संधि" अगले दिन की सूर्योदय संधि ही है। इन चारों समय में नवकार जाप, स्तवन, ध्यान जैसे कार्य किए जा सकते हैं। नियम सम्प्रदाय अनुसार बदलते हैं, गुरु भगवंत से पुष्टि करें।</p>
     </div>
 
     <div class="card" style="padding:16px;margin-bottom:12px">
@@ -827,6 +834,7 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
       <p class="sub">ग्रहण, उल्कापात जैसी घटनाएँ ऐप खुद नहीं पहचानता। आपने जो देखा वह चुनें और उसका समय डालें। ऐप आपके शहर के दिन/रात के प्रहर से अवधि जोड़कर बताएगा।</p>
       <div class="asv-calc">
         <select id="asvEvSel" aria-label="घटना चुनें"></select>
+        <p class="asv-note" id="asvEvHow"></p>
         <div class="two">
           <input type="time" id="asvEvTime" aria-label="घटना का समय">
           <select id="asvEvDay" aria-label="किस दिन"><option value="0">आज</option><option value="1">कल / बीती रात</option></select>
@@ -839,9 +847,7 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 
     <div class="card" style="padding:16px;margin-bottom:12px">
       <h3>👁️ इन्हें ऐप नहीं गिनता: कैसे पहचानें</h3>
-      <p class="sub">ग्रहण, उल्कापात, गर्जना, बिजली, कोहरा, आँधी, अशुचि, राज-शोक या उपद्रव की गणना ऐप नहीं करता। इन्हें स्वयं देखें।</p>
-      <h4 style="margin:14px 0 2px">निश्चित अवधि वाली घटनाएँ</h4>
-      <div id="asvFixed"></div>
+      <p class="sub">कोहरा, आँधी, अशुचि, राज-शोक या उपद्रव की गणना ऐप नहीं करता। इन्हें स्वयं देखें। ग्रहण, उल्कापात, गर्जना, बिजली जैसी निश्चित अवधि वाली 8 घटनाएँ ऊपर "घटना के बाद अस्वाध्याय कब तक?" में हैं।</p>
       <h4 style="margin:14px 0 2px">जब तक स्थिति रहे, तब तक</h4>
       <div id="asvCond"></div>
       <p class="asv-note">आर्द्रा से स्वाति नक्षत्र (वर्षा ऋतु) तक गर्जन और बिजली का अस्वाध्याय नहीं माना जाता।</p>
@@ -856,7 +862,7 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
         <tr><td>दिन का 2-3 प्रहर (दोपहर)</td><td>❌ वर्जित</td><td>✅ पढ़ सकते हैं</td></tr>
         <tr><td>रात का 1 और 4 प्रहर</td><td>✅ पढ़ सकते हैं</td><td>✅ पढ़ सकते हैं</td></tr>
         <tr><td>रात का 2-3 प्रहर (मध्यरात्रि)</td><td>❌ वर्जित</td><td>✅ पढ़ सकते हैं</td></tr>
-        <tr><td>चारों संध्या</td><td>❌ वर्जित</td><td>❌ वर्जित</td></tr>
+        <tr><td>चारों संधि</td><td>❌ वर्जित</td><td>❌ वर्जित</td></tr>
       </table>
       <details class="asv-det" open><summary>कालिक सूत्र (उदाहरण)</summary><div>
         <p><b>11 अंग:</b> आचारांग, सूत्रकृतांग, स्थानांग, समवायांग, भगवती, ज्ञाताधर्मकथा, उपासकदशा, अन्तकृद्दशा, अनुत्तरोपपातिक, प्रश्नव्याकरण, विपाक।</p>
@@ -865,7 +871,7 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
       </div></details>
       <details class="asv-det"><summary>उत्कालिक सूत्र (उदाहरण)</summary><div>
         <p>दशवैकालिक, औपपातिक, राजप्रश्नीय, जीवाभिगम, प्रज्ञापना, सूर्यप्रज्ञप्ति, नन्दीसूत्र, अनुयोगद्वार आदि।</p>
-        <p><small>संधिकाल (चार संध्या) छोड़कर दिन-रात के सभी प्रहरों में पढ़े जा सकते हैं।</small></p>
+        <p><small>संधिकाल (चार संधि) छोड़कर दिन-रात के सभी प्रहरों में पढ़े जा सकते हैं।</small></p>
       </div></details>
       <details class="asv-det"><summary>आवश्यक सूत्र</summary><div>
         <p>सामायिक, चउविसत्थो (लोगस्स), वंदना, प्रतिक्रमण, कायोत्सर्ग, पच्चक्खाण। ये आगम के अलग वर्ग "आवश्यक" में आते हैं। इन्हें संधिकाल के नियमों के साथ किया जाता है।</p>
@@ -940,10 +946,16 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
     <div class="cal-legend"><span><i></i>जैन पर्व / कल्याणक</span><span><i class="p"></i>पक्खी</span><span><i class="n"></i>अवकाश</span></div>
   </section>
 
-  <section class="card" id="lilcard" aria-labelledby="lilTitle" style="padding:16px">
+  <div class="lil-row" id="lilrow">
+  <section class="card" id="lilcard" aria-labelledby="lilTitle">
     <h2 id="lilTitle">🥬 लीलोतरी / हरी सब्ज़ी त्याग</h2>
     <div id="lilBox"></div>
   </section>
+  <section class="card" id="asvcard" role="button" tabindex="0" aria-label="अस्वाध्याय लाइव खोलें">
+    <h2>🔴 अस्वाध्याय लाइव</h2>
+    <div id="asvHome" aria-live="polite"></div>
+  </section>
+  </div>
 
   <section class="card" style="display:none" id="evCard" aria-labelledby="evTitle">
     <h2 id="evTitle">आगामी प्रमुख आयोजन</h2>
@@ -2094,7 +2106,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       if (now < s.rise) { base = now - DAY; s = sun(base); }
       var next = sun(base + DAY).rise, dp = (s.set - s.rise) / 4, np = (next - s.set) / 4, noon = s.rise + 2 * dp, out = [];
       function add(a, b, name, kalik) { out.push({ a: a, b: b, name: name, kalik: kalik }); }
-      [[s.rise, 'सूर्योदय'], [noon, 'दोपहर'], [s.set, 'सूर्यास्त'], [s.set + 2 * np, 'मध्यरात्रि'], [next, 'अगला सूर्योदय']].forEach(function (x) { add(x[0] - 1440000, x[0] + 1440000, x[1] + ' संध्या'); });
+      [[s.rise, 'सूर्योदय'], [noon, 'दोपहर'], [s.set, 'सूर्यास्त'], [s.set + 2 * np, 'मध्यरात्रि'], [next, 'अगला सूर्योदय']].forEach(function (x) { add(x[0] - 1440000, x[0] + 1440000, x[1] + ' संधि'); });
       add(s.rise + dp, s.rise + 3 * dp, 'दिन का 2-3 प्रहर', true);
       add(s.set + np, s.set + 3 * np, 'रात का 2-3 प्रहर', true);
       var e = tithi(s.set);
@@ -2115,13 +2127,18 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       var left = nx ? Math.ceil((nx - now) / 60000) : 0;
       $('asvNow').innerHTML = '<h3>' + title + '</h3>' + on.map(function (p) { return '<p>' + p.name + ' · ' + hm(p.b) + ' तक</p>'; }).join('') +
         (nx ? '<p>अगला बदलाव ' + hm(nx) + ' पर (' + Math.floor(left / 60) + ' घं ' + (left % 60) + ' मि बाद)</p>' : '') + '<p><small>' + LOCNAME + ' · अभी ' + hm(now) + ' (IST)</small></p>';
+      $('asvHome').innerHTML = '<p><b>' + title + '</b></p>' + on.map(function (p) { return '<p><small>' + p.name + ' · ' + hm(p.b) + ' तक</small></p>'; }).join('') +
+        (nx ? '<p><small>अगला बदलाव ' + hm(nx) + ' पर</small></p>' : '');
       $('asvList').innerHTML = r.list.map(function (p) {
         var cur = now >= p.a && now < p.b;
         return '<li style="display:block;padding:8px 10px' + (cur ? ';font-weight:700;border:2px solid var(--accent)' : '') + '">' + p.name + (p.kalik ? ' (केवल कालिक)' : '') + '<br>' + hm(p.a) + ' – ' + hm(p.b) + '</li>';
       }).join('');
     }
     $('t-asv').addEventListener('click', draw);
-    setInterval(function () { if (!$('p-asv').hidden) draw(); }, 15000);
+    $('asvcard').addEventListener('click', function () { $('t-asv').click(); });
+    $('asvcard').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('t-asv').click(); } });
+    setTimeout(function () { try { draw(); } catch (e) {} }, 0);
+    setInterval(function () { try { draw(); } catch (e) {} }, 15000);
   })();
 
 
@@ -2178,13 +2195,12 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     function dur(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + ' घं ' + (m % 60) + ' मि'; }
 
     /* पहचान की सूची */
-    $('asvFixed').innerHTML = FIX.map(function (e) {
-      return '<details class="asv-det"><summary>' + e.n + ' · ' + (e.a === e.b ? e.a + ' प्रहर' : e.a + ' से ' + e.b + ' प्रहर') + '</summary><div><p><b>कैसे पहचानें:</b> ' + e.how + '</p><p><b>कब तक:</b> ' + (e.a === e.b ? 'घटना के समय से ' + e.a + ' प्रहर तक।' : 'लगभग ' + e.a + ' से ' + e.b + ' प्रहर तक (परम्परा अनुसार)।') + '</p></div></details>';
-    }).join('');
     $('asvCond').innerHTML = COND.map(function (c) {
       return '<details class="asv-det"><summary>' + c[1] + ' <small>&nbsp;(' + c[0] + ')</small></summary><div>' + c[2] + '</div></details>';
     }).join('');
-    $('asvEvSel').innerHTML = FIX.map(function (e, i) { return '<option value="' + i + '">' + e.n + '</option>'; }).join('');
+    $('asvEvSel').innerHTML = FIX.map(function (e, i) { return '<option value="' + i + '">' + e.n + ' · ' + (e.a === e.b ? e.a + ' प्रहर' : e.a + ' से ' + e.b + ' प्रहर') + '</option>'; }).join('');
+    function showHow() { var e = FIX[+$('asvEvSel').value]; $('asvEvHow').textContent = 'कैसे पहचानें: ' + e.how; }
+    $('asvEvSel').addEventListener('change', showHow); showHow();
 
     function setNow() { var d = new Date(Date.now() + IST_MS), h = d.getUTCHours(), m = d.getUTCMinutes(); $('asvEvTime').value = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
     setNow();
@@ -2222,8 +2238,8 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
         }
         if (name) rows.push({ i: i, text: p.d + ' ' + MONTHS[p.m - 1] + ' · ' + name });
       }
-      $('lilBox').innerHTML = '<p><b>' + (rows[0] && rows[0].i === 0 ? '🚫 आज हरी सब्ज़ी का त्याग है' : 'आज त्याग की तिथि नहीं है') + '</b></p><ul class="rows">' +
-        rows.map(function (r) { return '<li style="display:block;padding:8px 10px">' + (r.i === 0 ? 'आज · ' : r.i === 1 ? 'कल · ' : '') + r.text + '</li>'; }).join('') + '</ul>';
+      $('lilBox').innerHTML = '<p><b>' + (rows[0] && rows[0].i === 0 ? '🚫 आज हरी सब्ज़ी का त्याग है' : 'आज त्याग की तिथि नहीं है') + '</b></p><div class="lil-chips">' +
+        rows.slice(0, 3).map(function (r) { return '<span>' + (r.i === 0 ? 'आज · ' : r.i === 1 ? 'कल · ' : '') + r.text + '</span>'; }).join('') + '</div>';
     }
     setTimeout(draw, 0);
     setInterval(draw, 15000);
