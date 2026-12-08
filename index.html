@@ -396,7 +396,7 @@ img, svg, input, select, textarea { max-width: 100%; }
 #diag { color: var(--bad) !important; }
 
 /* ---- tabs ---- */
-.tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 5px; border-radius: 24px; background: var(--g-bg); border: 1px solid var(--card-ln); box-shadow: var(--g-sh); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+.tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; padding: 5px; border-radius: 24px; background: var(--g-bg); border: 1px solid var(--card-ln); box-shadow: var(--g-sh); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
 .tabs button, .more-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 7px 2px 6px; border-radius: 17px; border: 1px solid transparent; background: transparent; color: var(--ink); font-weight: 600; font-size: .76rem; line-height: 1.15; text-align: center; white-space: normal; }
 .tabs .ti { font-size: 1.4rem; line-height: 1; }
 .tabs button[aria-selected="true"], .more-grid button[aria-selected="true"] { background: linear-gradient(160deg, #7A50E2, #4B2AA8); color: #fff; border-color: var(--gold); box-shadow: 0 6px 14px rgba(76,43,168,.35), inset 0 1px 0 rgba(255,255,255,.3); }
@@ -785,8 +785,16 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
     window.onerror = function (m, u, l, c) { var d = document.getElementById('diag'); if (d) d.textContent = 'JS त्रुटि: ' + m + ' (' + l + ':' + c + ')'; };
   </script>
 
-  <nav class="tabs" id="tabs" role="tablist" aria-label="विभाग"><button type="button" role="tab" id="t-home" data-tab="home" aria-selected="true"><span class="ti">🏠</span><span>होम</span></button><button type="button" role="tab" id="t-pach" data-tab="pach" aria-selected="false"><span class="ti">📖</span><span>पच्चक्खाण</span></button><button type="button" role="tab" id="t-ch" data-tab="ch" aria-selected="false"><span class="ti">🕰️</span><span>चौघड़िया</span></button><button type="button" role="tab" id="t-muh" data-tab="muh" aria-selected="false"><span class="ti">☀️</span><span>मुहूर्त</span></button><button type="button" role="tab" id="t-pk" data-tab="pk" aria-selected="false"><span class="ti">📅</span><span>पक्खी</span></button><button type="button" role="tab" id="t-bday" data-tab="bday" aria-selected="false"><span class="ti">🪐</span><span>कुंडली</span></button><button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreGrid" aria-selected="false"><span class="ti">⋯</span><span>अन्य</span></button></nav>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="विभाग"><button type="button" role="tab" id="t-home" data-tab="home" aria-selected="true"><span class="ti">🏠</span><span>होम</span></button><button type="button" role="tab" id="t-pach" data-tab="pach" aria-selected="false"><span class="ti">📖</span><span>पच्चक्खाण</span></button><button type="button" role="tab" id="t-ch" data-tab="ch" aria-selected="false"><span class="ti">🕰️</span><span>चौघड़िया</span></button><button type="button" role="tab" id="t-muh" data-tab="muh" aria-selected="false"><span class="ti">☀️</span><span>मुहूर्त</span></button><button type="button" role="tab" id="t-pk" data-tab="pk" aria-selected="false"><span class="ti">📅</span><span>पक्खी</span></button><button type="button" role="tab" id="t-bday" data-tab="bday" aria-selected="false"><span class="ti">🪐</span><span>कुंडली</span></button><button type="button" role="tab" id="t-asv" data-tab="asv" aria-selected="false"><span class="ti">🔴</span><span>अस्वाध्याय</span></button><button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreGrid" aria-selected="false"><span class="ti">⋯</span><span>अन्य</span></button></nav>
   <div class="more-grid" id="moreGrid" role="tablist" aria-label="अन्य विभाग" hidden><button type="button" role="tab" id="t-anu" data-tab="anu" aria-selected="false"><span class="ti">🔢</span><span>आनुपूर्वी</span></button><button type="button" role="tab" id="t-kal" data-tab="kal" aria-selected="false"><span class="ti">🌼</span><span>कल्याणक</span></button><button type="button" role="tab" id="t-parv" data-tab="parv" aria-selected="false"><span class="ti">🚩</span><span>जैन पर्व</span></button><button type="button" role="tab" id="t-dpv" data-tab="dpv" aria-selected="false"><span class="ti">🪔</span><span>दीपावली पूजन</span></button><button type="button" role="tab" id="t-arya" data-tab="arya" aria-selected="false"><span class="ti">🎉</span><span>त्यौहार</span></button><button type="button" role="tab" id="t-avk" data-tab="avk" aria-selected="false"><span class="ti">💼</span><span>अवकाश</span></button><button type="button" role="tab" id="t-det" data-tab="det" aria-selected="false"><span class="ti">📜</span><span>पंचांग विवरण</span></button><button type="button" role="tab" id="t-jaap" data-tab="jaap" aria-selected="false"><span class="ti">📿</span><span>नवकार जाप</span></button><button type="button" role="tab" id="t-fb" data-tab="fb" aria-selected="false"><span class="ti">💬</span><span>फीडबैक</span></button><button type="button" role="tab" id="t-tap" data-tab="tap" aria-selected="false"><span class="ti">🌿</span><span>तप डायरी</span></button><button type="button" role="tab" id="t-sutra" data-tab="sutra" aria-selected="false"><span class="ti">📜</span><span>सूत्र</span></button></div>
+  <div class="tabpanel" id="p-asv" role="tabpanel" hidden>
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <h2>अस्वाध्याय लाइव</h2>
+      <div id="asvNow" aria-live="polite"></div>
+    </div>
+    <div class="card" style="padding:16px;margin-bottom:12px"><h3>आज का समय (सूर्योदय से अगले सूर्योदय तक)</h3><ul class="rows" id="asvList"></ul></div>
+    <div class="card" style="padding:16px"><p>ग्रहण, उल्कापात, गर्जना, बिजली, कोहरा, आँधी, अशुचि, राज-शोक या उपद्रव की गणना ऐप नहीं करता — इन्हें स्वयं देखें।</p><p>काल में मूल आगम पाठ वर्जित है; नवकार जाप, स्तवन और हिन्दी भावार्थ पढ़ सकते हैं। नियम सम्प्रदाय/गच्छ अनुसार बदलते हैं, गुरु भगवंत से पुष्टि करें।</p></div>
+  </div>
   <div class="tabpanel" id="p-home" role="tabpanel">
   <div class="home-grid">
   <div class="home-main">
@@ -836,7 +844,12 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
     </div>
   </section>
 
-  <section class="card" id="evCard" aria-labelledby="evTitle">
+  <section class="card" aria-labelledby="lilTitle" style="padding:16px">
+    <h2 id="lilTitle">🥬 लीलोतरी / हरी सब्ज़ी त्याग</h2>
+    <div id="lilBox"></div>
+  </section>
+
+  <section class="card" style="display:none" id="evCard" aria-labelledby="evTitle">
     <h2 id="evTitle">आगामी प्रमुख आयोजन</h2>
     <div class="ev-list" id="evList"></div>
   </section>
@@ -1965,7 +1978,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     for (i = 0; i < bs.length; i++) bs[i].addEventListener('scroll', function () { this.setAttribute('data-st', String(this.scrollTop)); }, { passive: true });
   })();
 
-  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'bday', 'anu'];
+  var TABIDS = ['home', 'pach', 'ch', 'muh', 'pk', 'kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'bday', 'anu', 'asv'];
   var MORE = ['kal', 'parv', 'dpv', 'arya', 'avk', 'det', 'jaap', 'fb', 'tap', 'sutra', 'anu'];
   function showTab(id) {
     TABIDS.forEach(function (t) {
@@ -1984,6 +1997,73 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     var t = e.target; while (t && t !== this && !(t.getAttribute && t.getAttribute('data-tab'))) t = t.parentNode;
     if (t && t !== this) showTab(t.getAttribute('data-tab'));
   }
+  /* ===== अस्वाध्याय लाइव ===== */
+  (function () {
+    var DAY = 86400000;
+    function hm(ms) { var d = new Date(ms + IST_MS), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' AM' : ' PM'); }
+    function sun(ms) { var p = parts(ms); return sunriseSet(p.y, p.m, p.d); }
+    function tithi(ms) { var jd = jdFromMs(ms), i = lunInfo(jd, lunTab()); return { n: Math.floor(elong(jd) / 12) % 30, mon: i.mon, adhik: i.adhik }; }
+    /* महीने: चैत्र = 0 */
+    function periods(now) {
+      var base = now, s = sun(base);
+      if (now < s.rise) { base = now - DAY; s = sun(base); }
+      var next = sun(base + DAY).rise, dp = (s.set - s.rise) / 4, np = (next - s.set) / 4, noon = s.rise + 2 * dp, out = [];
+      function add(a, b, name, kalik) { out.push({ a: a, b: b, name: name, kalik: kalik }); }
+      [[s.rise, 'सूर्योदय'], [noon, 'दोपहर'], [s.set, 'सूर्यास्त'], [s.set + 2 * np, 'मध्यरात्रि'], [next, 'अगला सूर्योदय']].forEach(function (x) { add(x[0] - 1440000, x[0] + 1440000, x[1] + ' संध्या'); });
+      add(s.rise + dp, s.rise + 3 * dp, 'दिन का 2-3 प्रहर', true);
+      add(s.set + np, s.set + 3 * np, 'रात का 2-3 प्रहर', true);
+      var e = tithi(s.set);
+      if (e.n < 3) add(s.set, s.set + np, 'यूपक (सुद ' + (e.n + 1) + ') — रात का पहला प्रहर');
+      var t = tithi(s.rise), n = t.n, m = t.mon;
+      if (!t.adhik) {
+        if ((n === 14 || n === 15) && [0, 3, 5, 6, 7].indexOf(m) >= 0) add(s.rise, next, n === 14 ? 'पूर्णिमा अस्वाध्याय' : 'एकम अस्वाध्याय');
+      }
+      return { list: out.sort(function (x, y) { return x.a - y.a; }), end: next };
+    }
+    function draw() {
+      var now = Date.now(), r = periods(now), all = [], kal = [];
+      r.list.forEach(function (p) { if (now >= p.a && now < p.b) (p.kalik ? kal : all).push(p); });
+      var on = all.concat(kal), title = all.length ? '🔴 अभी अस्वाध्याय काल है' : kal.length ? '🟡 कालिक सूत्र वर्जित, उत्कालिक पढ़ सकते हैं' : '🟢 अभी स्वाध्याय कर सकते हैं';
+      var marks = [];
+      r.list.forEach(function (p) { marks.push(p.a, p.b); });
+      var nx = marks.filter(function (x) { return x > now; }).sort(function (a, b) { return a - b; })[0];
+      var left = nx ? Math.ceil((nx - now) / 60000) : 0;
+      $('asvNow').innerHTML = '<h3>' + title + '</h3>' + on.map(function (p) { return '<p>' + p.name + ' · ' + hm(p.b) + ' तक</p>'; }).join('') +
+        (nx ? '<p>अगला बदलाव ' + hm(nx) + ' पर (' + Math.floor(left / 60) + ' घं ' + (left % 60) + ' मि बाद)</p>' : '') + '<p><small>' + LOCNAME + ' · अभी ' + hm(now) + ' (IST)</small></p>';
+      $('asvList').innerHTML = r.list.map(function (p) {
+        var cur = now >= p.a && now < p.b;
+        return '<li style="display:block;padding:8px 10px' + (cur ? ';font-weight:700;border:2px solid var(--accent)' : '') + '">' + p.name + (p.kalik ? ' (केवल कालिक)' : '') + '<br>' + hm(p.a) + ' – ' + hm(p.b) + '</li>';
+      }).join('');
+    }
+    $('t-asv').addEventListener('click', draw);
+    setInterval(function () { if (!$('p-asv').hidden) draw(); }, 15000);
+  })();
+
+  /* ===== लीलोतरी त्याग: दूज, पंचमी, अष्टमी, ग्यारस, चौदस, पूनम, अमावस ===== */
+  (function () {
+    var last = '';
+    function tn(ms) { var p = parts(ms); return Math.floor(elong(jdFromMs(sunriseSet(p.y, p.m, p.d).rise)) / 12) % 30; }
+    function draw() {
+      var now = Date.now(), t = parts(now), key = LOCNAME + key3(t.y, t.m, t.d);
+      if (key === last) return;
+      last = key;
+      var rows = [], i, k, j, ms, p, a, gap, n, name;
+      for (i = 0; i < 40 && rows.length < 6; i++) {
+        ms = now + i * 86400000; a = tn(ms); gap = (tn(ms + 86400000) - a + 30) % 30;
+        name = '';
+        for (k = 0; k < Math.max(gap, 1) && !name; k++) {   /* क्षय तिथि भी गिनें */
+          j = (a + k) % 30; n = j < 15 ? j + 1 : (j === 29 ? 30 : j - 14);
+          if ([2, 5, 8, 11, 14, 15, 30].indexOf(n) >= 0) { p = parts(ms); name = tithiTag(p.y, p.m, p.d); }
+        }
+        if (name) rows.push({ i: i, text: p.d + ' ' + MONTHS[p.m - 1] + ' · ' + name });
+      }
+      $('lilBox').innerHTML = '<p><b>' + (rows[0] && rows[0].i === 0 ? '🚫 आज हरी सब्ज़ी का त्याग है' : 'आज त्याग की तिथि नहीं है') + '</b></p><ul class="rows">' +
+        rows.map(function (r) { return '<li style="display:block;padding:8px 10px">' + (r.i === 0 ? 'आज · ' : r.i === 1 ? 'कल · ' : '') + r.text + '</li>'; }).join('') + '</ul>';
+    }
+    setTimeout(draw, 0);
+    setInterval(draw, 15000);
+  })();
+
   $('tabs').addEventListener('click', tabClick);
   $('moreGrid').addEventListener('click', tabClick);
 
