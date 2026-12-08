@@ -507,10 +507,29 @@ img, svg, input, select, textarea { max-width: 100%; }
 .vpill { flex: 1 1 150px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 999px; background: var(--g-bg); border: 1px solid var(--card-ln); font-weight: 600; font-size: .92rem; box-shadow: inset 0 1px 0 var(--g-hi); }
 .vdot { width: 10px; height: 10px; border-radius: 50%; background: #22A745; box-shadow: 0 0 0 3px rgba(34,167,69,.25); }
 
+
+/* ---- अस्वाध्याय विवरण ---- */
+.asv-det { margin: 0; border-top: 1px solid var(--line); }
+.asv-det:first-of-type { border-top: 0; }
+.asv-det > summary { cursor: pointer; padding: 12px 2px; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.asv-det > div { padding: 0 2px 12px; font-size: .92rem; line-height: 1.7; }
+.asv-det p { margin: 4px 0; }
+.asv-det small, .asv-note { color: var(--muted); }
+.asv-note { font-size: .85rem; line-height: 1.6; margin: 8px 0 0; }
+.asv-tbl { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 8px; }
+.asv-tbl th, .asv-tbl td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+.asv-tbl th { background: var(--now-bg); }
+.asv-calc { display: grid; gap: 10px; margin-top: 10px; }
+.asv-calc select, .asv-calc input { font: inherit; min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
+.asv-calc .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.asv-calc button { min-height: 46px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+#asvCalcOut { margin-top: 12px; line-height: 1.7; }
+#asvCalcOut .big { font-weight: 700; font-size: 1.05rem; }
+
 /* ---- layout ---- */
 .home-grid { display: flex; flex-direction: column; gap: 14px; }
 .home-main, .home-side { display: contents; }
-#hero { order: 1; } #evCard { order: 2; } #mods { order: 3; } #nowcard { order: 4; } #calcard { order: 5; } #visitorBox { order: 6; }
+#hero { order: 1; } #calcard { order: 2; } #lilcard { order: 3; } #evCard { order: 4; } #mods { order: 5; } #nowcard { order: 6; } #visitorBox { order: 7; }
 .tabpanel:not(#p-home) { width: 100%; }
 @media (min-width: 980px) {
   .app { max-width: 1180px; }
@@ -793,7 +812,72 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
       <div id="asvNow" aria-live="polite"></div>
     </div>
     <div class="card" style="padding:16px;margin-bottom:12px"><h3>आज का समय (सूर्योदय से अगले सूर्योदय तक)</h3><ul class="rows" id="asvList"></ul></div>
-    <div class="card" style="padding:16px"><p>ग्रहण, उल्कापात, गर्जना, बिजली, कोहरा, आँधी, अशुचि, राज-शोक या उपद्रव की गणना ऐप नहीं करता — इन्हें स्वयं देखें।</p><p>काल में मूल आगम पाठ वर्जित है; नवकार जाप, स्तवन और हिन्दी भावार्थ पढ़ सकते हैं। नियम सम्प्रदाय/गच्छ अनुसार बदलते हैं, गुरु भगवंत से पुष्टि करें।</p></div>
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <h3>🕰️ संध्या काल का मतलब</h3>
+      <p class="sub">संध्या = दिन-रात के चार संधि-समय। ऐप हर संध्या के आसपास लगभग 1 मुहूर्त (48 मिनट = 24 मि पहले + 24 मि बाद) लेता है। इस समय आगम का स्वाध्याय/वाचना नहीं करते।</p>
+      <details class="asv-det" open><summary>🌅 सूर्योदय संध्या</summary><div>रात और दिन का संधि-समय। सूर्योदय से लगभग 24 मिनट पहले से 24 मिनट बाद तक।</div></details>
+      <details class="asv-det"><summary>☀️ दोपहर संध्या</summary><div>दिन का ठीक मध्य (मध्याह्न), यानी सूर्योदय और सूर्यास्त के बीच का आधा समय। दिन के पूर्वार्ध और उत्तरार्ध का संधि-समय। यह घड़ी के 12:00 बजे नहीं, आपके शहर के दिनमान के आधे पर निकलता है।</div></details>
+      <details class="asv-det"><summary>🌇 सूर्यास्त संध्या</summary><div>दिन और रात का संधि-समय। सूर्यास्त से लगभग 24 मिनट पहले से 24 मिनट बाद तक।</div></details>
+      <details class="asv-det"><summary>🌙 मध्यरात्रि संध्या</summary><div>रात का मध्य, यानी सूर्यास्त और अगले सूर्योदय के बीच का आधा समय। रात के पूर्वार्ध और उत्तरार्ध का संधि-समय।</div></details>
+      <p class="asv-note">सूची में दिखने वाली "अगला सूर्योदय संध्या" अगले दिन की सूर्योदय संध्या ही है। इन चारों समय में नवकार जाप, स्तवन, ध्यान जैसे कार्य किए जा सकते हैं। नियम सम्प्रदाय अनुसार बदलते हैं, गुरु भगवंत से पुष्टि करें।</p>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <h3>⏱️ घटना के बाद अस्वाध्याय कब तक?</h3>
+      <p class="sub">ग्रहण, उल्कापात जैसी घटनाएँ ऐप खुद नहीं पहचानता। आपने जो देखा वह चुनें और उसका समय डालें। ऐप आपके शहर के दिन/रात के प्रहर से अवधि जोड़कर बताएगा।</p>
+      <div class="asv-calc">
+        <select id="asvEvSel" aria-label="घटना चुनें"></select>
+        <div class="two">
+          <input type="time" id="asvEvTime" aria-label="घटना का समय">
+          <select id="asvEvDay" aria-label="किस दिन"><option value="0">आज</option><option value="1">कल / बीती रात</option></select>
+        </div>
+        <button type="button" id="asvEvGo">वैधता देखें</button>
+      </div>
+      <div id="asvCalcOut" aria-live="polite"></div>
+      <p class="asv-note">1 प्रहर = दिन में (सूर्योदय से सूर्यास्त) ÷ 4, रात में (सूर्यास्त से अगले सूर्योदय) ÷ 4। इसलिए अवधि घंटों में दिन और रात में अलग-अलग होती है। ग्रहण में मोक्ष (समाप्ति) का समय डालें; कुछ परम्पराओं में गिनती ग्रहण-स्पर्श से भी होती है।</p>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <h3>👁️ इन्हें ऐप नहीं गिनता: कैसे पहचानें</h3>
+      <p class="sub">ग्रहण, उल्कापात, गर्जना, बिजली, कोहरा, आँधी, अशुचि, राज-शोक या उपद्रव की गणना ऐप नहीं करता। इन्हें स्वयं देखें।</p>
+      <h4 style="margin:14px 0 2px">निश्चित अवधि वाली घटनाएँ</h4>
+      <div id="asvFixed"></div>
+      <h4 style="margin:14px 0 2px">जब तक स्थिति रहे, तब तक</h4>
+      <div id="asvCond"></div>
+      <p class="asv-note">आर्द्रा से स्वाति नक्षत्र (वर्षा ऋतु) तक गर्जन और बिजली का अस्वाध्याय नहीं माना जाता।</p>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <h3>📜 कालिक और उत्कालिक सूत्र</h3>
+      <p class="sub">आगमों के दो वर्ग हैं (नन्दीसूत्र के अनुसार)। वर्ग से तय होता है कि किस समय पढ़ सकते हैं।</p>
+      <table class="asv-tbl">
+        <tr><th>समय</th><th>कालिक</th><th>उत्कालिक</th></tr>
+        <tr><td>दिन का 1 और 4 प्रहर</td><td>✅ पढ़ सकते हैं</td><td>✅ पढ़ सकते हैं</td></tr>
+        <tr><td>दिन का 2-3 प्रहर (दोपहर)</td><td>❌ वर्जित</td><td>✅ पढ़ सकते हैं</td></tr>
+        <tr><td>रात का 1 और 4 प्रहर</td><td>✅ पढ़ सकते हैं</td><td>✅ पढ़ सकते हैं</td></tr>
+        <tr><td>रात का 2-3 प्रहर (मध्यरात्रि)</td><td>❌ वर्जित</td><td>✅ पढ़ सकते हैं</td></tr>
+        <tr><td>चारों संध्या</td><td>❌ वर्जित</td><td>❌ वर्जित</td></tr>
+      </table>
+      <details class="asv-det" open><summary>कालिक सूत्र (उदाहरण)</summary><div>
+        <p><b>11 अंग:</b> आचारांग, सूत्रकृतांग, स्थानांग, समवायांग, भगवती, ज्ञाताधर्मकथा, उपासकदशा, अन्तकृद्दशा, अनुत्तरोपपातिक, प्रश्नव्याकरण, विपाक।</p>
+        <p><b>अन्य कालिक:</b> उत्तराध्ययन, दशाश्रुतस्कन्ध, बृहत्कल्प, व्यवहार, निशीथ, जम्बूद्वीपप्रज्ञप्ति, चन्द्रप्रज्ञप्ति, निरयावलिका आदि पाँच (निरयावलिका, कल्पावतंसिका, पुष्पिका, पुष्पचूलिका, वृष्णिदशा)।</p>
+        <p><small>इन्हें दिन/रात के पहले और चौथे प्रहर में ही पढ़ा जाता है।</small></p>
+      </div></details>
+      <details class="asv-det"><summary>उत्कालिक सूत्र (उदाहरण)</summary><div>
+        <p>दशवैकालिक, औपपातिक, राजप्रश्नीय, जीवाभिगम, प्रज्ञापना, सूर्यप्रज्ञप्ति, नन्दीसूत्र, अनुयोगद्वार आदि।</p>
+        <p><small>संधिकाल (चार संध्या) छोड़कर दिन-रात के सभी प्रहरों में पढ़े जा सकते हैं।</small></p>
+      </div></details>
+      <details class="asv-det"><summary>आवश्यक सूत्र</summary><div>
+        <p>सामायिक, चउविसत्थो (लोगस्स), वंदना, प्रतिक्रमण, कायोत्सर्ग, पच्चक्खाण। ये आगम के अलग वर्ग "आवश्यक" में आते हैं। इन्हें संधिकाल के नियमों के साथ किया जाता है।</p>
+      </div></details>
+      <details class="asv-det"><summary>अस्वाध्याय काल में क्या कर सकते हैं?</summary><div>
+        <p>वर्जित: मूल प्राकृत/संस्कृत आगम पाठ का उच्च स्वर से पाठ या संथा लेना।</p>
+        <p>अनुमत: नवकार मंत्र, भक्तामर व उवसग्गहरं स्तोत्र जाप, स्तवन, सज्झाय, थोकड़े, तीर्थंकर चरित्र, और आगमों का केवल हिन्दी/गुजराती अर्थ व कथानक (बिना मूल पाठ बोले)।</p>
+      </div></details>
+      <p class="asv-note">नोट: कुछ सारणियों में दशवैकालिक कालिक में लिखा मिलता है, पर नन्दीसूत्र में यह उत्कालिक है। यहाँ नन्दीसूत्र का वर्गीकरण लिया है। 45 आगम की परम्परा में इन्हीं दो वर्गों में अन्य सूत्र भी आते हैं।</p>
+    </div>
+
+    <div class="card" style="padding:16px"><p>काल में मूल आगम पाठ वर्जित है; नवकार जाप, स्तवन और हिन्दी भावार्थ पढ़ सकते हैं। अवधि और दूरी के नियम सम्प्रदाय/गच्छ अनुसार बदल सकते हैं। उपयोग से पहले गुरु भगवंत से पुष्टि करें।</p></div>
   </div>
   <div class="tabpanel" id="p-home" role="tabpanel">
   <div class="home-grid">
@@ -844,7 +928,19 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
     </div>
   </section>
 
-  <section class="card" aria-labelledby="lilTitle" style="padding:16px">
+  <section class="card" id="calcard" aria-labelledby="calTitle">
+    <h2 id="calTitle">मासिक कैलेंडर</h2>
+    <p class="sub">हर तारीख़ के नीचे सूर्योदय की जैन तिथि (सु = सुद, व = वद)। तारीख़ दबाकर उसका पंचांग देखें। महीना बदलने के लिए बाएँ या दाएँ स्वाइप करें।</p>
+    <div class="cal-head">
+      <button type="button" id="calPrev" aria-label="पिछला महीना">‹</button>
+      <b id="calTitleTxt"></b>
+      <button type="button" id="calNext" aria-label="अगला महीना">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend"><span><i></i>जैन पर्व / कल्याणक</span><span><i class="p"></i>पक्खी</span><span><i class="n"></i>अवकाश</span></div>
+  </section>
+
+  <section class="card" id="lilcard" aria-labelledby="lilTitle" style="padding:16px">
     <h2 id="lilTitle">🥬 लीलोतरी / हरी सब्ज़ी त्याग</h2>
     <div id="lilBox"></div>
   </section>
@@ -866,17 +962,6 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
     <ul class="rows" id="nowList"></ul>
   </section>
 
-  <section class="card" id="calcard" aria-labelledby="calTitle">
-    <h2 id="calTitle">मासिक कैलेंडर</h2>
-    <p class="sub">हर तारीख़ के नीचे सूर्योदय की जैन तिथि (सु = सुद, व = वद)। तारीख़ दबाकर उसका पंचांग देखें। महीना बदलने के लिए बाएँ या दाएँ स्वाइप करें।</p>
-    <div class="cal-head">
-      <button type="button" id="calPrev" aria-label="पिछला महीना">‹</button>
-      <b id="calTitleTxt"></b>
-      <button type="button" id="calNext" aria-label="अगला महीना">›</button>
-    </div>
-    <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-legend"><span><i></i>जैन पर्व / कल्याणक</span><span><i class="p"></i>पक्खी</span><span><i class="n"></i>अवकाश</span></div>
-  </section>
   </div>
   <div style="order:9"><button type="button" class="install-btn" id="installBtn" hidden>📲 होम स्क्रीन पर ऐप जोड़ें</button><p class="install-tip" id="installTip" hidden></p></div>
   </div>
@@ -2037,6 +2122,86 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     }
     $('t-asv').addEventListener('click', draw);
     setInterval(function () { if (!$('p-asv').hidden) draw(); }, 15000);
+  })();
+
+
+  /* ===== अस्वाध्याय: पहचान और वैधता ===== */
+  (function () {
+    var DAY = 86400000;
+    var FIX = [
+      { k: 'ulka', n: 'उल्कापात (बड़ा तारा टूटना)', how: 'आकाश में तारे जैसा चमकता पिंड तेज़ी से गिरता दिखे।', a: 1, b: 1 },
+      { k: 'vid', n: 'विद्युत (बिजली चमकना)', how: 'बादलों में बिजली कौंधे। आर्द्रा से स्वाति नक्षत्र (वर्षा ऋतु) में नहीं गिनते।', a: 1, b: 1 },
+      { k: 'dhum', n: 'धूमकेतु (पुच्छल तारा)', how: 'आकाश में पूँछ वाला तारा दिखे।', a: 1, b: 1 },
+      { k: 'gand', n: 'गन्धर्व नगर', how: 'आकाश में बादलों की नगर या महल जैसी आकृति दिखे।', a: 1, b: 1 },
+      { k: 'garj', n: 'गर्जित (अकाल बादल गरजना)', how: 'बे-मौसम बादल गरजे। वर्षा ऋतु (आर्द्रा से स्वाति) में नहीं गिनते।', a: 2, b: 3 },
+      { k: 'nirg', n: 'निर्घात (बिना बादल घोर गर्जना)', how: 'साफ़ आकाश में भी तेज़ गड़गड़ाहट या धमाके जैसी आवाज़ हो।', a: 2, b: 3 },
+      { k: 'chan', n: 'चन्द्र ग्रहण (खण्ड / पूर्ण)', how: 'पंचांग या समाचार में ग्रहण का समय देखें। समाप्ति (मोक्ष) का समय डालें।', a: 8, b: 12 },
+      { k: 'sur', n: 'सूर्य ग्रहण (खण्ड / पूर्ण)', how: 'पंचांग या समाचार में ग्रहण का समय देखें। समाप्ति (मोक्ष) का समय डालें।', a: 12, b: 16 }
+    ];
+    var COND = [
+      ['प्राकृतिक', 'दिग्दाह', 'किसी दिशा का आकाश लाल, आग लगा हुआ-सा दिखे। जब तक दिखे।'],
+      ['प्राकृतिक', 'परिवेष', 'सूर्य या चन्द्र के चारों ओर घेरा दिखे। जब तक घेरा रहे।'],
+      ['प्राकृतिक', 'यक्षादीप्त', 'आकाश में रह-रहकर बिजली जैसी चमक या अग्नि-प्रकाश दिखे। जब तक दिखे।'],
+      ['प्राकृतिक', 'धूमिका (काली धुंध)', 'धुएँ जैसी काली धुंध छाई हो। जब तक रहे।'],
+      ['प्राकृतिक', 'मिहिका (कोहरा)', 'सफ़ेद कोहरा या पाला छाया हो। जब तक रहे।'],
+      ['प्राकृतिक', 'रज-उद्घात (धूल भरी आँधी)', 'धूल से आकाश धुँधला हो जाए। जब तक रहे।'],
+      ['प्राकृतिक', 'अतिवृष्टि / ओलावृष्टि', 'बहुत तेज़ बारिश या ओले गिरें। जब तक रहे।'],
+      ['अशुद्धि और दूरी', 'मनुष्य की अस्थि, मांस, रक्त या श्मशान', '100 हाथ (लगभग 45 मीटर) के भीतर हों तो। हटाए जाने तक या वहाँ से दूर जाने तक।'],
+      ['अशुद्धि और दूरी', 'पशु की अस्थि या मांस', '60 हाथ (लगभग 27 मीटर) के भीतर हों तो। हटाए जाने तक या दूर जाने तक।'],
+      ['अशुद्धि और दूरी', 'पंचेन्द्रिय जीव का शव, तीव्र दुर्गन्ध', 'पास में शव हो या असहनीय दुर्गन्ध आए। जब तक रहे।'],
+      ['सामाजिक', 'शासक / राजा का निधन', 'लगभग 1 दिन-रात (अहोरात्र)।'],
+      ['सामाजिक', 'नगर में युद्ध या उपद्रव', 'जब तक उपद्रव शान्त न हो।']
+    ];
+    function hm(ms) { var d = new Date(ms + IST_MS), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' AM' : ' PM'); }
+    function dn(ms) { return Math.floor((ms + IST_MS) / DAY); }
+    function when(ms, ref) {
+      var d = dn(ms) - dn(ref), w = d === 0 ? 'आज' : d === 1 ? 'कल' : d === 2 ? 'परसों' : d === -1 ? 'बीते कल' : d > 0 ? d + ' दिन बाद' : (-d) + ' दिन पहले';
+      return w + ' ' + hm(ms);
+    }
+    function sun(ms) { var p = parts(ms); return sunriseSet(p.y, p.m, p.d); }
+    function pr(t) {
+      var base = t, s = sun(base);
+      if (t < s.rise) { base = t - DAY; s = sun(base); }
+      var next = sun(base + DAY).rise, dp = (s.set - s.rise) / 4, np = (next - s.set) / 4, a, b, night = t >= s.set;
+      if (!night) { var i = Math.min(3, Math.floor((t - s.rise) / dp)); a = s.rise + i * dp; b = a + dp; }
+      else { var j = Math.min(3, Math.floor((t - s.set) / np)); a = s.set + j * np; b = a + np; }
+      return { a: a, b: b, len: b - a, night: night };
+    }
+    function addP(t, k) {
+      var rem = k, g = 0;
+      while (rem > 1e-9 && g++ < 60) {
+        var p = pr(t), left = (p.b - t) / p.len;
+        if (rem <= left) { t += rem * p.len; rem = 0; } else { rem -= left; t = p.b + 1; }
+      }
+      return t;
+    }
+    function dur(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + ' घं ' + (m % 60) + ' मि'; }
+
+    /* पहचान की सूची */
+    $('asvFixed').innerHTML = FIX.map(function (e) {
+      return '<details class="asv-det"><summary>' + e.n + ' · ' + (e.a === e.b ? e.a + ' प्रहर' : e.a + ' से ' + e.b + ' प्रहर') + '</summary><div><p><b>कैसे पहचानें:</b> ' + e.how + '</p><p><b>कब तक:</b> ' + (e.a === e.b ? 'घटना के समय से ' + e.a + ' प्रहर तक।' : 'लगभग ' + e.a + ' से ' + e.b + ' प्रहर तक (परम्परा अनुसार)।') + '</p></div></details>';
+    }).join('');
+    $('asvCond').innerHTML = COND.map(function (c) {
+      return '<details class="asv-det"><summary>' + c[1] + ' <small>&nbsp;(' + c[0] + ')</small></summary><div>' + c[2] + '</div></details>';
+    }).join('');
+    $('asvEvSel').innerHTML = FIX.map(function (e, i) { return '<option value="' + i + '">' + e.n + '</option>'; }).join('');
+
+    function setNow() { var d = new Date(Date.now() + IST_MS), h = d.getUTCHours(), m = d.getUTCMinutes(); $('asvEvTime').value = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
+    setNow();
+    $('t-asv').addEventListener('click', function () { if (!$('asvCalcOut').innerHTML) setNow(); });
+
+    $('asvEvGo').addEventListener('click', function () {
+      var e = FIX[+$('asvEvSel').value], v = $('asvEvTime').value;
+      if (!v) { $('asvCalcOut').innerHTML = '<p>घटना का समय चुनें।</p>'; return; }
+      var hh = +v.split(':')[0], mm = +v.split(':')[1], now = Date.now();
+      var t0 = Math.floor((now + IST_MS) / DAY) * DAY - IST_MS + hh * 3600000 + mm * 60000 - (+$('asvEvDay').value) * DAY;
+      var p0 = pr(t0), e1 = addP(t0, e.a), e2 = e.a === e.b ? e1 : addP(t0, e.b);
+      var live = now < e2 ? (now < e1 ? '🔴 अभी अस्वाध्याय चालू है' : '🟡 कम से कम अवधि पूरी, अधिकतम अवधि चालू है') : '🟢 अवधि पूरी हो चुकी है';
+      $('asvCalcOut').innerHTML = '<p class="big">' + live + '</p><p>' + e.n + ' · ' + when(t0, now) + '</p>' +
+        (e.a === e.b ? '<p>अस्वाध्याय <b>' + when(e1, now) + '</b> तक</p>' :
+          '<p>कम से कम <b>' + when(e1, now) + '</b> तक</p><p>अधिकतम <b>' + when(e2, now) + '</b> तक</p>') +
+        '<p><small>इस समय ' + (p0.night ? 'रात' : 'दिन') + ' का 1 प्रहर ≈ ' + dur(p0.len) + ' (' + LOCNAME + ')</small></p>';
+    });
   })();
 
   /* ===== लीलोतरी त्याग: दूज, पंचमी, अष्टमी, ग्यारस, चौदस, पूनम, अमावस ===== */
