@@ -1067,7 +1067,7 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
   <div class="tabpanel" id="p-muh" role="tabpanel" hidden>
   <section class="card" aria-labelledby="muhTitle">
     <h2 id="muhTitle">शुभ और अशुभ मुहूर्त</h2>
-    <p class="sub">ब्रह्म और अभिजीत शुभ हैं। राहुकाल, यमगंड और गुलिक में नया काम शुरू न करें।</p>
+    <p class="sub">ब्रह्म और अभिजीत शुभ हैं (बुधवार को अभिजीत मान्य नहीं)। राहुकाल, यमगंड और गुलिक में नया काम शुरू न करें।</p>
     <ul class="rows scrollbox" id="muhList"></ul>
   </section>
 
@@ -1570,6 +1570,8 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
   var KAR_REP = ['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि (भद्रा)'];
   var CYCLE = ['उद्वेग','चर','लाभ','अमृत','काल','शुभ','रोग'];
   var DAY_START = [0, 3, 6, 2, 5, 1, 4]; /* Sun..Sat: first chaughadiya of the day */
+  var NIGHT_CYCLE = ['उद्वेग','शुभ','अमृत','चर','रोग','काल','लाभ'];
+  var NIGHT_START = [1, 3, 5, 0, 2, 4, 6]; /* Sun..Sat: first night chaughadiya (index in NIGHT_CYCLE) */
   var CH_TAG = { 'अमृत': 'good', 'शुभ': 'good', 'लाभ': 'good', 'चर': 'mid', 'उद्वेग': 'bad', 'रोग': 'bad', 'काल': 'bad' };
   var HORA = ['सूर्य','शुक्र','बुध','चंद्र','शनि','गुरु','मंगल'];
   var HORA_START = [0, 3, 6, 2, 5, 1, 4]; /* Sun..Sat */
@@ -1637,11 +1639,11 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     }
     var muh = [
       { name: 'ब्रह्म मुहूर्त', desc: 'सूर्योदय से 96 से 48 मिनट पहले', tag: 'good', s: rise - 96 * 60000, e: rise - 48 * 60000 },
-      { name: 'अभिजीत मुहूर्त', desc: 'दिन का मध्य भाग', tag: 'good', s: rise + len * 7 / 15, e: rise + len * 8 / 15 },
+      wd === 3 ? null : { name: 'अभिजीत मुहूर्त', desc: 'दिन का मध्य भाग', tag: 'good', s: rise + len * 7 / 15, e: rise + len * 8 / 15 },
       part('राहुकाल', RAHU[wd], 'नया शुभ काम शुरू न करें'),
       part('यमगंड', YAMA[wd], 'शुभ काम के लिए ठीक नहीं'),
       part('गुलिक', GULI[wd], 'शुभ काम के लिए ठीक नहीं')
-    ].sort(function (p, q) { return p.s - q.s; });
+    ].filter(Boolean).sort(function (p, q) { return p.s - q.s; });
 
     return {
       tn: tn, wd: wd, rise: rise, set: set, rise2: rise2, dayLen: len, nightLen: rise2 - set,
@@ -1657,7 +1659,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
       panchak: panchak(jd),
       muh: muh,
       chDay: slots(rise, set, DAY_START[wd], CYCLE, CH_TAG, 8),
-      chNight: slots(set, rise2, (DAY_START[wd] + 5) % 7, CYCLE, CH_TAG, 8),
+      chNight: slots(set, rise2, NIGHT_START[wd], NIGHT_CYCLE, CH_TAG, 8),
       horaDay: slots(rise, set, HORA_START[wd], HORA, HORA_TAG, 12),
       horaNight: slots(set, rise2, (HORA_START[wd] + 12) % 7, HORA, HORA_TAG, 12),
       pach: [
@@ -2717,10 +2719,35 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
     var one = Math.round((sl[0].e - sl[0].s) / 60000);
     $('chSub').textContent = (tab === 'day' ? 'सूर्योदय से सूर्यास्त तक' : 'सूर्यास्त से अगले सूर्योदय तक') + ', ' + sl.length + ' भाग, हर भाग लगभग ' + one + ' मिनट का';
     html = '';
+    var chDayMode = chKind === 'ch' && tab === 'day';
+    var badM = chDayMode ? D.muh.filter(function (m) { return m.tag === 'bad'; }) : [];
     sl.forEach(function (s) {
-      var cur = isToday && now >= s.s && now < s.e;
-      html += row({ name: s.name, chip: chipHtml(s.tag), badge: cur ? '<span class="badge">अभी</span>' : '', right: rangeHtml(s.s, s.e), cls: cur ? 'now' : '' });
+      var cur = isToday && now >= s.s && now < s.e, warn = '';
+      if (chDayMode && s.tag === 'good') {
+        var hit = badM.filter(function (m) { return Math.min(s.e, m.e) - Math.max(s.s, m.s) > 60000; }).map(function (m) { return m.name; });
+        if (hit.length) warn = '⚠ ' + hit.join(', ') + ' के समय में';
+      }
+      html += row({ name: s.name, chip: chipHtml(s.tag), badge: cur ? '<span class="badge">अभी</span>' : '', desc: warn, right: rangeHtml(s.s, s.e), cls: cur ? 'now' : '' });
     });
+    if (chDayMode) {
+      var clean = [];
+      sl.forEach(function (s) {
+        if (s.tag !== 'good') return;
+        var segs = [[s.s, s.e]];
+        badM.forEach(function (m) {
+          var nx = [];
+          segs.forEach(function (g) {
+            if (m.e <= g[0] || m.s >= g[1]) { nx.push(g); return; }
+            if (m.s > g[0]) nx.push([g[0], m.s]);
+            if (m.e < g[1]) nx.push([m.e, g[1]]);
+          });
+          segs = nx;
+        });
+        segs.forEach(function (g) { if (g[1] - g[0] >= 600000) clean.push({ n: s.name, a: g[0], b: g[1] }); });
+      });
+      html += '<li style="display:block;padding:12px 10px 4px;font-weight:700">✅ साफ़ शुभ समय <span class="ds" style="font-weight:400">राहुकाल, यमगंड और गुलिक से बचकर। टकराव हो तो इन्हें प्राथमिकता दें।</span></li>';
+      html += clean.length ? clean.map(function (c) { return row({ name: c.n, right: rangeHtml(c.a, c.b) }); }).join('') : row({ name: 'आज कोई साफ़ शुभ समय नहीं', right: '' });
+    }
     $('chList').innerHTML = html;
 
     /* details */
