@@ -56,7 +56,7 @@
     /* सूत्र */
     '.sutra details{border-top:1px solid var(--line);padding:6px 0}.sutra summary{font-weight:700;padding:8px 0;color:var(--ink)}' +
     '.sutra .tx{white-space:pre-line;line-height:1.9;font-family:var(--f-display);color:var(--ink)}' +
-    '.sutra .ar{white-space:pre-line;color:var(--muted);margin-top:8px;font-size:.92rem}' +
+    '.sutra .ar{white-space:pre-line;color:var(--muted);margin-top:8px;font-size:.92rem}.sutra audio{display:block;max-width:100%}.sutra .row button{min-width:0}' +
     /* जन्म तिथि */
     '.bd-item{border-top:1px solid var(--line);padding:10px 0}.bd-item b{color:var(--ink)}' +
     '.upd-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(30,18,64,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
@@ -184,6 +184,48 @@
       d.appendChild(el('summary', '', s.t));
       var tx = el('div', 'tx', s.tx); txs.push(tx); d.appendChild(tx);
       d.appendChild(el('div', 'ar', s.ar));
+
+      /* सूत्र Voice: मूल प्राकृत के लिए प्रमाणित रिकॉर्डिंग, हिन्दी अर्थ के लिए hi-IN महिला TTS */
+      var voiceRow = el('div', 'row'); voiceRow.style.marginTop = '10px';
+      var audioFiles = ['navkar-mantra.mp3', 'chattari-mangalam.mp3', 'logassa.mp3', 'khamemi-savve-jiva.mp3', 'micchami-dukkadam.mp3'];
+      var original = el('audio'); original.controls = true; original.preload = 'none';
+      original.style.width = '100%'; original.style.marginTop = '8px';
+      original.src = 'audio/sutra/' + audioFiles[i];
+      original.setAttribute('aria-label', s.t + ' मूल प्राकृत रिकॉर्डेड पाठ');
+      var recLabel = el('div', 'muted', '🎙️ मूल प्राकृत सूत्र — रिकॉर्डेड पाठ');
+      recLabel.style.marginTop = '8px';
+      var recStatus = el('div', 'muted', 'इस सूत्र की प्रमाणित रिकॉर्डिंग उपलब्ध होने पर यहाँ सुनाई देगी।');
+      recStatus.style.fontSize = '.78rem';
+      original.addEventListener('error', function () {
+        recStatus.textContent = 'रिकॉर्डिंग फ़ाइल अभी जोड़ी नहीं गई है। प्रमाणित पाठ की MP3 फ़ाइल उपलब्ध होने पर इसे audio/sutra फ़ोल्डर में रखें।';
+      });
+      d.appendChild(recLabel); d.appendChild(original); d.appendChild(recStatus);
+
+      var speakRow = el('div', 'row'); speakRow.style.marginTop = '8px';
+      var speak = el('button', 'b pri', '🔊 हिन्दी अर्थ सुनें'); speak.type = 'button';
+      var stopSpeak = el('button', 'b', '■ रोकें'); stopSpeak.type = 'button';
+      speak.addEventListener('click', function () {
+        if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+          recStatus.textContent = 'इस डिवाइस/ब्राउज़र में हिन्दी Voice सुविधा उपलब्ध नहीं है।';
+          return;
+        }
+        window.speechSynthesis.cancel();
+        var utter = new SpeechSynthesisUtterance(s.ar);
+        utter.lang = 'hi-IN'; utter.rate = 0.88; utter.pitch = 1.08;
+        var voices = window.speechSynthesis.getVoices();
+        var hindi = voices.filter(function (v) { return /^hi(-|_)/i.test(v.lang || ''); });
+        var female = hindi.filter(function (v) { return /female|स्वरा|स्वरा|kalpana|heera|aditi|priya|kavya|neerja/i.test(v.name || ''); });
+        if (female.length) utter.voice = female[0];
+        else if (hindi.length) utter.voice = hindi[0];
+        utter.onstart = function () { recStatus.textContent = female.length ? 'हिन्दी महिला आवाज़ में अर्थ सुनाया जा रहा है।' : 'उपलब्ध हिन्दी आवाज़ में अर्थ सुनाया जा रहा है। महिला आवाज़ डिवाइस पर निर्भर है।'; };
+        utter.onerror = function () { recStatus.textContent = 'Voice चलाने में समस्या हुई। डिवाइस की Hindi speech आवाज़ जाँचें।'; };
+        window.speechSynthesis.speak(utter);
+      });
+      stopSpeak.addEventListener('click', function () {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+      speakRow.appendChild(speak); speakRow.appendChild(stopSpeak);
+      d.appendChild(speakRow);
       if (s.jap) {
         var jb = el('button', 'b', t('जाप करें')); jb.type = 'button'; jb.style.marginTop = '8px';
         jb.addEventListener('click', function () { window.PJ_showTab('jaap'); });
