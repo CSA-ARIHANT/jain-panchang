@@ -10,6 +10,9 @@
     return (h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात') + ' ' + ((h % 12) || 12) + ':' + (m < 10 ? '0' : '') + m;
   }
   function range(s) { return clock(s.s) + ' – ' + clock(s.e); }
+  /* ऐप के नए फ़ीचर: टेक्स्ट और चित्र दोनों में दिखते हैं */
+  var NEW_TITLE = '🆕 ऐप में नया';
+  var NEW_LINES = ['🪐 जन्म कुंडली बनाएँ और 💾 सहेजें', '🔴 अस्वाध्याय लाइव (संधि और घटना के बाद का समय)', '📜 सूत्र का मूल प्राकृत पाठ'];
   var DOT = { good: '🟢', mid: '🟡', bad: '🔴' };
 
   /* खंडों की सूची: टेक्स्ट और चित्र दोनों इसी से बनते हैं */
@@ -39,7 +42,7 @@
   function asText(d) {
     var L = ['🙏 *जय जिनेन्द्र*', '*जैन पंचांग · ' + d.city + '*', d.date];
     sections(d).forEach(function (s) { L.push(''); if (s[0]) L.push('*' + s[0] + '*'); L = L.concat(s[1]); });
-    L.push('', '🪐 नया: ऐप में जन्म कुंडली बनाएँ', '👉 ' + URL_APP);
+    L.push('', '*' + NEW_TITLE + '*'); L = L.concat(NEW_LINES); L.push('', '👉 ' + URL_APP);
     return L.join('\n');
   }
 
@@ -54,7 +57,7 @@
     var fonts = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 34px "Mukta"', 'पंचांग'), document.fonts.load('700 34px "Mukta"', 'पंचांग')]).catch(function () {}) : Promise.resolve();
     return Promise.all([loadQR(), fonts]).then(function (a) {
       var m = document.createElement('canvas').getContext('2d');
-      var cards = sections(d).map(function (s) {
+      var cards = sections(d).concat([[NEW_TITLE, NEW_LINES]]).map(function (s) {
         m.font = '400 36px ' + F;
         var lines = []; s[1].forEach(function (t) { lines = lines.concat(wrap(m, t, W - 160)); });
         return { title: s[0], lines: lines, h: (s[0] ? 62 : 0) + lines.length * 52 + 36 };
@@ -80,7 +83,7 @@
       });
       c.textAlign = 'center';
       if (a[0]) { c.imageSmoothingEnabled = false; c.drawImage(a[0], W / 2 - 130, y + 20, 260, 260); }
-      c.fillStyle = '#251A45'; c.font = '700 36px ' + F; c.fillText('QR स्कैन करें · ऐप में जन्म कुंडली बनाएँ', W / 2, y + 335);
+      c.fillStyle = '#251A45'; c.font = '700 36px ' + F; c.fillText('QR स्कैन करें · कुंडली, अस्वाध्याय, सूत्र देखें', W / 2, y + 335);
       c.fillStyle = '#5B34B8'; c.font = '400 32px ' + F; c.fillText(URL_APP, W / 2, y + 385);
       return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
     });
