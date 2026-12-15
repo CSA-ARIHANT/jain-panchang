@@ -39,41 +39,6 @@
     out.push(['✨ प्रेरणा', x.prerna]);
     return out;
   }
-  /* AI इमेज प्रॉम्प्ट: केवल आंतरिक रूप से तैयार होता है; ऐप में इसका टेक्स्ट कभी नहीं दिखता। */
-  function makeImagePrompt(d) {
-    var daily = sections(d).map(function (s) {
-      return (s[0] ? s[0] + ': ' : '') + s[1].join(' | ');
-    }).join('\n');
-    return [
-      'Create a premium vertical 4:5 social-media share image for Jain Panchang.',
-      'Date: ' + d.date + '. Location: ' + d.city + '.',
-      'Daily Jain Panchang details (preserve exactly; do not invent or alter Hindi/Devanagari text):',
-      daily,
-      'Show only the relevant features active or applicable on this date. Mention app features only when relevant: daily tithi and nakshatra, chaughadiya, muhurat, pachakkhan, Jain parv and kalyanak, pakkhi, live aswadhyay, kundali, Anupurvi and Navkar Mahamantra mala.',
-      'Visual direction: respectful Jain devotional aesthetic, premium Apple-inspired glassmorphism, translucent crystal-glass panels, subtle gold borders, refined violet-indigo and warm ivory palette, gentle luminous light, elegant lotus and ahimsa motifs, uncluttered mobile-first layout.',
-      'Use accurate readable Devanagari typography. Do not fabricate dates, timings, religious details, symbols or text. Do not include a QR code unless a valid supplied QR image is available.',
-      'Footer: जैन पंचांग · https://csa-arihant.github.io/jain-panchang/'
-    ].join('\n\n');
-  }
-  function copyHiddenPrompt(d) {
-    var prompt = makeImagePrompt(d);
-    function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = prompt; ta.setAttribute('readonly', 'readonly');
-      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-      document.body.appendChild(ta); ta.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-      ta.remove();
-      if (ok) alert('AI इमेज प्रॉम्प्ट कॉपी हो गया।');
-      else alert('कॉपी नहीं हो पाया। कृपया दोबारा कोशिश करें।');
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(prompt).then(function () {
-        alert('AI इमेज प्रॉम्प्ट कॉपी हो गया।');
-      }).catch(fallback);
-    } else fallback();
-  }
-
   function asText(d) {
     var L = ['🙏 *जय जिनेन्द्र*', '*जैन पंचांग · ' + d.city + '*', d.date];
     sections(d).forEach(function (s) { L.push(''); if (s[0]) L.push('*' + s[0] + '*'); L = L.concat(s[1]); });
@@ -140,7 +105,6 @@
         b.addEventListener('click', function () { close(); fn(); }); box.appendChild(b);
       }
       btn('🖼️ छोटा कार्ड', function () { small(d); });
-      btn('📋 AI इमेज प्रॉम्प्ट कॉपी करें', function () { copyHiddenPrompt(d); });
       btn('📋 पूरा विवरण (चित्र)', function () {
         image(d).then(function (blob) {
           window.PJ_shareImage(blob, '🙏 जय जिनेन्द्र\n' + d.date + ' का जैन पंचांग\n👉 ' + URL_APP);
