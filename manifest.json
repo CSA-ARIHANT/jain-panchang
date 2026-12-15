@@ -1,10 +1,10 @@
 {
   "name": "जैन पंचांग",
   "short_name": "जैन पंचांग",
-  "description": "Free Shwetambar Jain Panchang and Calendar: आज की जैन तिथि, चौघड़िया, पच्चक्खाण, पक्खी, कल्याणक, अस्वाध्याय और नवकार जाप।",
-  "lang": "hi",
+  "description": "आज का जैन पंचांग: जैन तिथि, चौघड़िया, पच्चक्खाण, पक्खी, कल्याणक और अस्वाध्याय। Free Shwetambar Jain Panchang and calendar.",
+  "lang": "hi-IN",
   "dir": "ltr",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
