@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://csa-arihant.github.io/jain-panchang/sitemap.xml
