@@ -1,8 +1,7 @@
 /* जैन पंचांग: आवाज़ में सुनें (🔊)
    फ़ोन/ब्राउज़र की अपनी हिंदी आवाज़ (Web Speech API) इस्तेमाल होती है: मुफ़्त और बिना इंटरनेट।
    1. मुख पृष्ठ पर: आज की तिथि, नक्षत्र और अगला पच्चक्खाण बोलता है।
-   2. सूत्र में: हर सूत्र का हिंदी अर्थ बोलता है, और पाठ (प्राकृत) भी, पर प्राकृत का उच्चारण
-      मशीनी आवाज़ में पक्का सही नहीं होता। असली आवाज़ की रिकॉर्डिंग हो तो SUTRA_AUDIO में डालें। */
+   2. पच्चक्खाण और मुहूर्त के पन्नों पर: समय बोलकर सुनाता है। (सूत्रों की आवाज़ features.js में है।) */
 (function () {
   'use strict';
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
@@ -44,15 +43,6 @@
       u.onend = next; u.onerror = function () { stop(); };
       S.speak(u);
     })();
-  }
-  function playFile(btn, src) {
-    var same = (curBtn === btn);
-    stop();
-    if (same) return;
-    curBtn = btn; btn.textContent = '⏹ रोकें'; btn.setAttribute('aria-pressed', 'true');
-    curAudio = new Audio(src);
-    curAudio.onended = stop; curAudio.onerror = stop;
-    curAudio.play().catch(stop);
   }
   function mkBtn(label, aria) {
     var b = document.createElement('button');
@@ -122,43 +112,10 @@
     list.parentNode.insertBefore(b, list);
   }
 
-  /* ---------- 2. सूत्र ---------- */
-  function addSutraBtns() {
-    var box = $('p-sutra');
-    if (!box) return;
-    var ds = box.querySelectorAll('details');
-    for (var i = 0; i < ds.length; i++) {
-      (function (d) {
-        if (d.querySelector('.pj-say')) return;
-        var title = (d.querySelector('summary') || {}).textContent || '';
-        var tx = d.querySelector('.tx'), ar = d.querySelector('.ar');
-        var wrap = document.createElement('div'); wrap.className = 'pj-say';
-        if (SUTRA_AUDIO[title.trim()]) {
-          var f = mkBtn('🔊 पाठ सुनें');
-          f.addEventListener('click', function () { playFile(f, SUTRA_AUDIO[title.trim()]); });
-          wrap.appendChild(f);
-        } else if (tx) {
-          var p = mkBtn('🔊 पाठ सुनें (मशीनी आवाज़)', 'पाठ सुनें');
-          p.addEventListener('click', function () { say(p, [tx.textContent.replace(/[।॥\d]+/g, ', ')]); });
-          wrap.appendChild(p);
-        }
-        if (ar) {
-          var a = mkBtn('🔊 अर्थ सुनें');
-          a.addEventListener('click', function () { say(a, [ar.textContent]); });
-          wrap.appendChild(a);
-        }
-        d.appendChild(wrap);
-      })(ds[i]);
-    }
-  }
-
   function init() {
-    addHeroBtn(); addSutraBtns();
+    addHeroBtn();
     addTabBtn('pjSayPach', 'pachList', '🔊 पच्चक्खाण का समय सुनें', pachText);
     addTabBtn('pjSayMuh', 'muhList', '🔊 अभी का मुहूर्त सुनें', muhText);
-    /* सूत्र का हिस्सा बार-बार बनता है, इसलिए बदलाव देखते रहें */
-    var sb = $('p-sutra');
-    if (sb && window.MutationObserver) new MutationObserver(addSutraBtns).observe(sb, { childList: true, subtree: true });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
     window.addEventListener('pagehide', stop);
   }

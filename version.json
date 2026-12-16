@@ -1,9 +1,9 @@
 {
-  "version": "4.3.9",
+  "version": "4.3.12",
   "notes": [
-    "Google Search के लिए bilingual SEO title, description और social preview बेहतर किए गए",
-    "वेबसाइट की भाषा, semantic heading और structured data सुधारे गए",
-    "robots.txt और sitemap को अपडेट किया गया",
-    "ऐप की मौजूदा सुविधाएँ और पंचांग गणना यथावत रखी गई हैं"
+    "🔊 आवाज़: होम, पच्चक्खाण और मुहूर्त के पन्नों पर समय बोलकर सुनने के बटन",
+    "शेयर: पूरे विवरण वाली इमेज में उस दिन की सारी जानकारी, और नया 🤖 AI प्रॉम्प्ट विकल्प",
+    "सूत्र: चत्तारि मंगलं की रिकॉर्डेड आवाज़ जोड़ी गई",
+    "Google Search के लिए bilingual SEO title, description और social preview बेहतर किए गए"
   ]
 }

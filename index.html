@@ -2175,6 +2175,8 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
         return '<li style="display:block;padding:8px 10px' + (cur ? ';font-weight:700;border:2px solid var(--accent)' : '') + '">' + p.name + (p.kalik ? ' (केवल कालिक)' : '') + '<br>' + hm(p.a) + ' – ' + hm(p.b) + '</li>';
       }).join('');
     }
+    /* शेयर के लिए: किसी भी तारीख़ के अस्वाध्याय काल (सूर्योदय से अगले सूर्योदय तक) */
+    window.PJ_asvDay = function (y, m, d) { return periods(Date.UTC(y, m - 1, d, 6, 30)).list; };
     $('t-asv').addEventListener('click', draw);
     $('asvcard').addEventListener('click', function () { $('t-asv').click(); });
     $('asvcard').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('t-asv').click(); } });
@@ -2957,6 +2959,7 @@ if(mb)mb.addEventListener('click',function(){var t=bld();if(!t)return;window.loc
 </script>
 <script src="share-card.js"></script>
 <script src="features.js"></script>
+<script src="voice.js"></script>
 <script src="kundali.js"></script>
 <script src="gochar.js"></script>
 <script src="anupurvi.js"></script>
