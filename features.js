@@ -188,20 +188,29 @@
       /* सूत्र Voice: मूल प्राकृत के लिए प्रमाणित रिकॉर्डिंग, हिन्दी अर्थ के लिए hi-IN महिला TTS */
       var voiceRow = el('div', 'row'); voiceRow.style.marginTop = '10px';
       var audioFiles = ['navkar-mantra.mp3', 'chattari-mangalam.mp3', 'logassa.mp3', 'khamemi-savve-jiva.mp3', 'micchami-dukkadam.mp3'];
-      var original = el('audio'); original.controls = true; original.preload = 'none';
+      var original = el('audio'); original.controls = true; original.preload = 'metadata';
       original.style.width = '100%'; original.style.marginTop = '8px';
-      original.src = 'audio/sutra/' + audioFiles[i];
+      /* GitHub Pages पर ऐप /jain-panchang/ के अंतर्गत है।
+         Root-relative URL nested पेजों पर भी सही audio फ़ाइल तक पहुँचता है। */
+      original.src = new URL('/jain-panchang/audio/sutra/' + audioFiles[i], window.location.origin).href;
       original.setAttribute('aria-label', s.t + ' मूल प्राकृत रिकॉर्डेड पाठ');
       var VOICE_CREDIT = { 'chattari-mangalam.mp3': 'श्रीमती यामिनी जैन' };
       var credit = VOICE_CREDIT[audioFiles[i]];
       var recLabel = el('div', 'muted', '🎙️ मूल प्राकृत सूत्र — रिकॉर्डेड पाठ' + (credit ? ' · स्वर: ' + credit : ''));
       recLabel.style.marginTop = '8px';
-      var recStatus = el('div', 'muted', 'इस सूत्र की प्रमाणित रिकॉर्डिंग उपलब्ध होने पर यहाँ सुनाई देगी।');
+      var recStatus = el('div', 'muted', '');
       recStatus.style.fontSize = '.78rem';
-      original.addEventListener('error', function () {
-        recStatus.textContent = 'रिकॉर्डिंग फ़ाइल अभी जोड़ी नहीं गई है। प्रमाणित पाठ की MP3 फ़ाइल उपलब्ध होने पर इसे audio/sutra फ़ोल्डर में रखें।';
-      });
-      d.appendChild(recLabel); d.appendChild(original); d.appendChild(recStatus);
+      var availableAudio = ['chattari-mangalam.mp3'];
+      if (availableAudio.indexOf(audioFiles[i]) !== -1) {
+        original.addEventListener('error', function () {
+          recStatus.textContent = 'रिकॉर्डिंग लोड नहीं हुई। कृपया इंटरनेट कनेक्शन जाँचें या पेज रीफ़्रेश करें।';
+        });
+        d.appendChild(recLabel); d.appendChild(original); d.appendChild(recStatus);
+        original.addEventListener('loadedmetadata', function () { recStatus.textContent = 'प्रमाणित रिकॉर्डिंग उपलब्ध है।'; });
+      } else {
+        recStatus.textContent = 'इस सूत्र की रिकॉर्डिंग अभी उपलब्ध नहीं है।';
+        d.appendChild(recLabel); d.appendChild(recStatus);
+      }
 
       var speakRow = el('div', 'row'); speakRow.style.marginTop = '8px';
       var speak = el('button', 'b pri', '🔊 हिन्दी अर्थ सुनें'); speak.type = 'button';
