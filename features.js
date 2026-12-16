@@ -192,7 +192,9 @@
       original.style.width = '100%'; original.style.marginTop = '8px';
       original.src = 'audio/sutra/' + audioFiles[i];
       original.setAttribute('aria-label', s.t + ' मूल प्राकृत रिकॉर्डेड पाठ');
-      var recLabel = el('div', 'muted', '🎙️ मूल प्राकृत सूत्र — रिकॉर्डेड पाठ');
+      var VOICE_CREDIT = { 'chattari-mangalam.mp3': 'श्रीमती यामिनी जैन' };
+      var credit = VOICE_CREDIT[audioFiles[i]];
+      var recLabel = el('div', 'muted', '🎙️ मूल प्राकृत सूत्र — रिकॉर्डेड पाठ' + (credit ? ' · स्वर: ' + credit : ''));
       recLabel.style.marginTop = '8px';
       var recStatus = el('div', 'muted', 'इस सूत्र की प्रमाणित रिकॉर्डिंग उपलब्ध होने पर यहाँ सुनाई देगी।');
       recStatus.style.fontSize = '.78rem';
