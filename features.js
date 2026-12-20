@@ -55,7 +55,7 @@
     '.stat{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}' +
     /* सूत्र */
     '.sutra details{border-top:1px solid var(--line);padding:6px 0}.sutra summary{font-weight:700;padding:8px 0;color:var(--ink)}' +
-    '.sutra .tx{white-space:pre-line;line-height:1.9;font-family:var(--f-display);color:var(--ink)}' +
+    '.sutra .tx{white-space:pre-line;line-height:1.9;font-family:var(--f-display);color:var(--ink);max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}' +
     '.sutra .ar{white-space:pre-line;color:var(--muted);margin-top:8px;font-size:.92rem}.sutra audio{display:block;max-width:100%}.sutra .row button{min-width:0}' +
     /* जन्म तिथि */
     '.bd-item{border-top:1px solid var(--line);padding:10px 0}.bd-item b{color:var(--ink)}' +
